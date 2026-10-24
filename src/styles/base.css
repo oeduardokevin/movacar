@@ -1,0 +1,118 @@
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/figtree/wght.css';
+
+/* ================================================================
+   Tokens — Movacar
+   Água limpa (aqua), tinta de pneu (ink) e sol de manhã (sun).
+   ================================================================ */
+:root {
+  color-scheme: light;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Figtree Variable', 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --bg: #eef4f6;
+  --bg-2: #e3ecef;
+  --surface: #ffffff;
+  --surface-2: #f6f9fa;
+  --ink: #0b1b24;
+  --ink-2: #3c505d;
+  --ink-3: #6a7e8a;
+  --line: rgba(11, 27, 36, 0.09);
+  --line-2: rgba(11, 27, 36, 0.16);
+
+  --aqua: #10b3c8;
+  --aqua-deep: #07798a;
+  --aqua-ink: #03505c;
+  --aqua-soft: #d6f2f5;
+  --sky: #7cc8f2;
+  --mint: #aef0d6;
+  --sun: #ffb020;
+  --sun-soft: #fff1d6;
+  --sun-ink: #7a4d00;
+
+  --good: #0f7c58; --good-soft: #dcf3ea;
+  --warn: #9a5b00; --warn-soft: #fdefd7;
+  --bad: #b8372b;  --bad-soft: #fbe3e0;
+  --info: #1c64c9; --info-soft: #e0ecfb;
+
+  --glass-bg: rgba(255, 255, 255, 0.52);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-edge: rgba(11, 27, 36, 0.06);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -1px 0 rgba(255, 255, 255, 0.25) inset, 0 18px 40px -18px rgba(7, 50, 66, 0.28), 0 2px 6px rgba(7, 50, 66, 0.06);
+  --glow: rgba(255, 255, 255, 0.85);
+
+  --shadow-1: 0 1px 2px rgba(11, 27, 36, 0.06), 0 1px 1px rgba(11, 27, 36, 0.04);
+  --shadow-2: 0 10px 30px -14px rgba(11, 27, 36, 0.25);
+  --shadow-3: 0 30px 60px -24px rgba(7, 50, 66, 0.35);
+
+  --viz-in: #0a93a6; --viz-out: #e06a50; --viz-grid: rgba(11, 27, 36, 0.07);
+  --r-1: 10px; --r-2: 14px; --r-3: 20px; --r-4: 28px; --r-pill: 999px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --z-nav: 40; --z-sheet: 80; --z-toast: 100;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #061117; --bg-2: #0a1a22; --surface: #0e1f28; --surface-2: #11252f;
+    --ink: #e7f1f4; --ink-2: #aebfc8; --ink-3: #7f949f;
+    --line: rgba(231, 241, 244, 0.08); --line-2: rgba(231, 241, 244, 0.16);
+    --aqua: #2bcadd; --aqua-deep: #5fdbe9; --aqua-ink: #aef2fa; --aqua-soft: #0b3640;
+    --sun: #ffc04d; --sun-soft: #3a2a08; --sun-ink: #ffd88a;
+    --good: #4fd3a1; --good-soft: #0d3326; --warn: #f2b554; --warn-soft: #36270a;
+    --bad: #ff8a7d; --bad-soft: #3d1612; --info: #7fb0ff; --info-soft: #102a4d;
+    --glass-bg: rgba(18, 40, 50, 0.46); --glass-bg-strong: rgba(14, 32, 41, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.12); --glass-edge: rgba(0, 0, 0, 0.3);
+    --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 -1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+    --glow: rgba(160, 240, 255, 0.35);
+    --viz-in: #159cae; --viz-out: #d9654b; --viz-grid: rgba(231, 241, 244, 0.07);
+    --shadow-2: 0 10px 30px -14px rgba(0, 0, 0, 0.6); --shadow-3: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #061117; --bg-2: #0a1a22; --surface: #0e1f28; --surface-2: #11252f;
+  --ink: #e7f1f4; --ink-2: #aebfc8; --ink-3: #7f949f;
+  --line: rgba(231, 241, 244, 0.08); --line-2: rgba(231, 241, 244, 0.16);
+  --aqua: #2bcadd; --aqua-deep: #5fdbe9; --aqua-ink: #aef2fa; --aqua-soft: #0b3640;
+  --sun: #ffc04d; --sun-soft: #3a2a08; --sun-ink: #ffd88a;
+  --good: #4fd3a1; --good-soft: #0d3326; --warn: #f2b554; --warn-soft: #36270a;
+  --bad: #ff8a7d; --bad-soft: #3d1612; --info: #7fb0ff; --info-soft: #102a4d;
+  --glass-bg: rgba(18, 40, 50, 0.46); --glass-bg-strong: rgba(14, 32, 41, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.12); --glass-edge: rgba(0, 0, 0, 0.3);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 -1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+  --glow: rgba(160, 240, 255, 0.35);
+  --viz-in: #159cae; --viz-out: #d9654b; --viz-grid: rgba(231, 241, 244, 0.07);
+  --shadow-2: 0 10px 30px -14px rgba(0, 0, 0, 0.6); --shadow-3: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+/* iPhone, app instalado na tela inicial: o iOS às vezes abre a tela "curta",
+   deixando uma faixa vazia embaixo do tamanho da barra de status. Isto força a altura inteira. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html { min-height: calc(100% + env(safe-area-inset-top, 0px)); }
+  }
+}
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-ui); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, svg { max-width: 100%; }
+button { font: inherit; color: inherit; }
+input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; }
+:focus-visible { outline: 2.5px solid var(--aqua); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 999; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 10px; }
+.skip-link:focus { top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

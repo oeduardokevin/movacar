@@ -1,0 +1,31 @@
+Crie a arte do VERSO de um cartão de visita para a Movacar, empresa de lavagem e estética automotiva a domicílio em Belo Horizonte (MG). A frente do cartão é escura (#0B1B24), com a logo centralizada; o verso deve combinar com ela.
+
+FORMATO
+- Cartão horizontal de 89 x 50 mm, em alta resolução (2102 x 1181 px), pronto para impressão.
+- Margem de segurança de pelo menos 4 mm em todas as bordas: nada de texto perto do corte.
+
+CORES E ESTILO
+- Fundo claro (branco ou #F6FBFC).
+- Bloco de destaque em ciano profundo #07798A.
+- Detalhes em ciano #2BCADD.
+- Textos em azul-petróleo escuro #0B1B24.
+- Títulos em fonte grotesca moderna e encorpada (como Bricolage Grotesque ou similar); textos em sans limpa (como Figtree ou similar).
+- Estilo premium, limpo, moderno e minimalista, sem clipart.
+
+COMPOSIÇÃO
+- Lado esquerdo: um bloco vertical em ciano profundo, indo até a borda do cartão. Dentro dele, um QUADRADO BRANCO VAZIO de cerca de 2,3 x 2,3 cm, com cantos levemente arredondados, para o QR code (eu vou colocar o QR code verdadeiro depois). Embaixo do quadrado, em branco e caixa alta: "AGENDE AQUI", com um pequeno ícone de câmera.
+- Selo de desconto no canto superior direito, levemente inclinado, em amarelo #FFC531 com texto escuro: "R$ 20 OFF" e, embaixo, menor e em caixa alta, "NA 1ª LAVAGEM". Sem data de validade.
+- Lado direito, nesta ordem:
+  • a logo anexada pequena + o nome "movacar"
+  • Título em duas linhas: "Seu carro limpo," / "sem sair de casa." (a segunda linha em ciano profundo)
+  • uma linha fina separadora
+  • Contatos com ícones simples de linha:
+    WhatsApp (31) 99915-0767
+    Instagram @movacarbrasil
+    Site movacar.com.br
+  • Linha pequena no fim: "Lavagem a partir de R$ 70 · BH e região"
+
+IMPORTANTE
+- Escreva todos os textos exatamente como acima, em português, com acentos corretos e sem erros de digitação.
+- Não invente telefone, endereço, preço ou slogan.
+- Não desenhe um QR code: deixe só o quadrado branco vazio.

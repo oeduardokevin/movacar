@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // iPhone e iPad: sem o zoom automático que o sistema dá ao tocar num campo (o que "puxava" a tela ao abrir o teclado).
+      // No iOS o zoom com dois dedos continua existindo; no Android nada muda.
+      (function () {
+        try {
+          var ios = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+          var v = document.querySelector('meta[name=viewport]')
+          if (ios && v) v.setAttribute('content', v.getAttribute('content') + ', maximum-scale=1')
+        } catch (e) {}
+      })()
+    </script>
+    <title>Movacar · Estética automotiva e lavagem de carro a domicílio em BH</title>
+    <meta name="description" content="Estética automotiva a domicílio em Belo Horizonte e região: lavagem completa do carro, por fora e por dentro, na sua casa ou no trabalho. Agende online em 2 minutos." />
+    <link rel="canonical" href="https://movacar.com.br/" />
+    <meta name="theme-color" content="#eef4f6" />
+
+    <!-- Open Graph / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Movacar" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://movacar.com.br/" />
+    <meta property="og:title" content="Movacar · Estética automotiva e lavagem de carro a domicílio em BH" />
+    <meta property="og:description" content="Estética automotiva a domicílio em Belo Horizonte e região: lavagem completa do carro, por fora e por dentro, na sua casa ou no trabalho. Agende online em 2 minutos." />
+    <meta property="og:image" content="https://movacar.com.br/og-movacar.jpg" />
+    <meta property="og:image:secure_url" content="https://movacar.com.br/og-movacar.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Movacar: seu carro limpo, sem sair de casa. Lavagem completa em Belo Horizonte e região." />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Movacar · Estética automotiva e lavagem de carro a domicílio em BH" />
+    <meta name="twitter:description" content="Estética automotiva a domicílio em Belo Horizonte e região: lavagem completa do carro, por fora e por dentro. Agende online em 2 minutos." />
+    <meta name="twitter:image" content="https://movacar.com.br/og-movacar.jpg" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AutoWash",
+      "name": "Movacar",
+      "image": "https://movacar.com.br/og-movacar.jpg",
+      "url": "https://movacar.com.br/",
+      "description": "Estética automotiva a domicílio em Belo Horizonte e região: lavagem completa do carro, por fora e por dentro.",
+      "areaServed": ["Belo Horizonte", "Região Metropolitana de Belo Horizonte"],
+      "address": { "@type": "PostalAddress", "addressLocality": "Belo Horizonte", "addressRegion": "MG", "addressCountry": "BR" },
+      "telephone": "+55 31 99915-0767",
+      "priceRange": "R$ 70 – R$ 110"
+    }
+    </script>
+
+    <script>
+      // No domínio do app (app.movacar.com.br): não aparece no Google e a página canônica é a do app
+      if (location.hostname === 'app.movacar.com.br') {
+        var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow'; document.head.appendChild(m)
+        var c = document.querySelector('link[rel=canonical]'); if (c) c.href = 'https://app.movacar.com.br/'
+      }
+    </script>
+    <script>try{var t=localStorage.getItem('movacar-theme');if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t}catch(e){}</script>
+    <script>
+      // Tela de abertura: só no app (domínio do app, rota #/app ou app instalado). O site abre direto.
+      try {
+        var isApp = location.hostname === 'app.movacar.com.br' || /^#\/app(\/|\?|$)/.test(location.hash) ||
+          (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true
+        if (isApp) { document.documentElement.className += ' boot'; window.__bootAt = Date.now() }
+      } catch (e) {}
+    </script>
+    <style>
+      /* ============ TELA DE ABERTURA ============
+         Fica aqui, e não no CSS do app, para aparecer no primeiro instante, antes de o app carregar.
+         O mesmo visual é usado pelo componente LaunchScreen (ex.: depois de agendar). */
+      #splash { display: none; }
+      .boot #splash { display: grid; }
+      .boot [data-splash-target] { visibility: hidden; }
+      .splash { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; background: #eef4f6; color: #0b1b24; transition: background-color 0.34s ease; -webkit-tap-highlight-color: transparent; }
+      :root[data-theme='dark'] .splash { background: #061117; color: #e7f1f4; }
+      .splash-stack { display: grid; justify-items: center; gap: 30px; }
+      .splash-mark { position: relative; width: 84px; height: 84px; will-change: transform; }
+      .splash-logo { display: block; width: 84px; height: 84px; border-radius: 20px; animation: splash-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      :root[data-theme='dark'] .splash-logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09); }
+      .splash-m { stroke-dasharray: 1; stroke-dashoffset: 1; animation: splash-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards; }
+      .splash-drop { transform-box: fill-box; transform-origin: 50% 0%; transform: scale(0); animation: splash-drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.42s forwards; }
+      .splash-ring { position: absolute; inset: -12px; border-radius: 30px; border: 2px solid #10b3c8; opacity: 0; animation: splash-ring 1.7s ease-out 0.95s infinite; }
+      .splash-bar { width: 132px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(11, 27, 36, 0.1); opacity: 0; animation: splash-fade 0.3s ease 0.95s forwards; }
+      :root[data-theme='dark'] .splash-bar { background: rgba(231, 241, 244, 0.14); }
+      .splash-bar i { display: block; width: 42%; height: 100%; border-radius: 3px; background: #10b3c8; animation: splash-run 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+      .splash-label { margin: -4px 0 0; font: 600 15px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; opacity: 0.72; text-align: center; }
+      .splash-slow { display: none; margin: -12px 0 0; max-width: 260px; text-align: center; font: 500 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; opacity: 0.8; }
+      .splash-slow button { display: block; margin: 12px auto 0; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #0b1b24; color: #fff; font: 650 15px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; }
+      :root[data-theme='dark'] .splash-slow button { background: #e7f1f4; color: #061117; }
+      .splash.is-slow .splash-slow { display: block; }
+      /* saída: o fundo some e a logo viaja até o lugar dela na tela seguinte */
+      .splash.is-out { background-color: transparent; pointer-events: none; }
+      .splash.is-out .splash-ring, .splash.is-out .splash-bar, .splash.is-out .splash-slow, .splash.is-out .splash-label { animation: none; opacity: 0; transition: opacity 0.15s ease; }
+      .splash.is-out.is-fade .splash-mark { opacity: 0; transform: scale(1.06); transition: opacity 0.26s ease, transform 0.26s ease; }
+      @keyframes splash-in { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: none; } }
+      @keyframes splash-draw { to { stroke-dashoffset: 0; } }
+      @keyframes splash-drop { from { transform: scale(0) translateY(-5px); } to { transform: none; } }
+      @keyframes splash-ring { 0% { opacity: 0.5; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.28); } }
+      @keyframes splash-fade { to { opacity: 1; } }
+      @keyframes splash-run { from { transform: translateX(-110%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-logo, .splash-m, .splash-drop, .splash-ring, .splash-bar i { animation: none; }
+        .splash-m { stroke-dashoffset: 0; } .splash-drop { transform: none; } .splash-bar i { width: 100%; opacity: 0.5; }
+      }
+    </style>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  </head>
+  <body>
+    <div id="splash" class="splash" role="status" aria-label="Abrindo o Movacar">
+      <div class="splash-stack">
+        <div class="splash-mark">
+          <span class="splash-ring"></span>
+          <svg class="splash-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#0b1b24" />
+            <g transform="translate(8.32 7.21) scale(.74)">
+              <path class="splash-m" pathLength="1" d="M11 50V27.5a10.5 10.5 0 0 1 21 0a10.5 10.5 0 0 1 21 0V50" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="splash-drop" d="M32 35c0 0 7.5 7.8 7.5 11.7a7.5 7.5 0 0 1-15 0C24.5 42.8 32 35 32 35Z" fill="#2bd0e3" />
+            </g>
+          </svg>
+        </div>
+        <div class="splash-bar" aria-hidden="true"><i></i></div>
+        <p class="splash-slow">A conexão está lenta. Ainda estamos abrindo o app.<button type="button" onclick="location.reload()">Tentar de novo</button></p>
+      </div>
+    </div>
+    <script>
+      // Se o app demorar demais para abrir (internet ruim), a tela de abertura avisa e oferece recarregar
+      setTimeout(function () { var s = document.getElementById('splash'); if (s && !/is-out/.test(s.className)) s.className += ' is-slow' }, 9000)
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

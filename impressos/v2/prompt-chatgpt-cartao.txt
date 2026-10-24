@@ -1,0 +1,34 @@
+Crie a arte de um cartão de visita (frente e verso) para a Movacar, uma empresa de lavagem e estética automotiva a domicílio em Belo Horizonte (MG). A equipe vai até a casa ou o trabalho do cliente e lava o carro lá, por fora e por dentro.
+
+FORMATO
+- Cartão horizontal de 89 x 50 mm.
+- Gere duas imagens separadas: FRENTE e VERSO, em alta resolução (2102 x 1181 px), prontas para impressão.
+- Deixe uma margem de segurança de pelo menos 4 mm em todas as bordas: nenhum texto ou logo perto do corte.
+
+IDENTIDADE VISUAL (use exatamente estas cores e a logo anexada)
+- Azul-petróleo escuro (fundo principal): #0B1B24
+- Água/ciano (destaque, a gota da logo): #2BCADD
+- Ciano profundo (detalhes): #07798A
+- Branco: #FFFFFF
+- Fontes: títulos em uma grotesca moderna e encorpada (como Bricolage Grotesque ou similar); textos em uma sans limpa (como Figtree ou similar).
+- Estilo: premium, limpo, moderno, minimalista. Nada de carros desenhados, bolhas de sabão de desenho animado, sombras exageradas ou efeitos brilhantes de clipart.
+
+FRENTE
+- Fundo escuro #0B1B24, com um brilho suave de ciano atrás da logo e, se quiser, ondas circulares bem sutis saindo da logo (como uma gota caindo na água).
+- Logo anexada (símbolo "m" com a gota) CENTRALIZADA, e o nome "movacar" logo abaixo, em branco, letras minúsculas.
+- Abaixo do nome, uma linha pequena em caixa alta, espaçada: "ESTÉTICA AUTOMOTIVA A DOMICÍLIO".
+- Use a logo exatamente como está no arquivo, sem redesenhar, distorcer ou mudar as cores.
+
+VERSO
+- Fundo claro (branco ou #F6FBFC), com um bloco de destaque em ciano profundo.
+- Deixe um QUADRADO BRANCO VAZIO de cerca de 2,3 x 2,3 cm, com cantos levemente arredondados, para o QR code (eu vou colocar o QR code verdadeiro depois). Embaixo dele: "AGENDE AQUI" com um pequeno ícone de câmera.
+- Ao lado, nesta ordem:
+  • logo pequena + "movacar"
+  • Título: "Seu carro limpo, sem sair de casa."
+  • Contatos com ícones simples de linha: WhatsApp (31) 99915-0767 · Instagram @movacarbrasil · Site movacar.com.br
+  • Linha pequena no fim: "Lavagem a partir de R$ 70 · BH e região"
+
+IMPORTANTE
+- Escreva todos os textos em português, exatamente como acima, com acentos corretos e sem erros de digitação.
+- Não invente telefone, endereço, preço ou slogan.
+- Não desenhe um QR code: deixe só o quadrado branco vazio.

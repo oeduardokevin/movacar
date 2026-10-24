@@ -1,0 +1,21 @@
+Crie a arte da FRENTE de um cartão de visita para a Movacar, empresa de lavagem e estética automotiva a domicílio em Belo Horizonte (MG).
+
+FORMATO
+- Cartão horizontal de 89 x 50 mm, em alta resolução (2102 x 1181 px), pronto para impressão.
+- Margem de segurança de pelo menos 4 mm em todas as bordas: nada de texto ou logo perto do corte.
+
+CORES E ESTILO
+- Fundo azul-petróleo escuro #0B1B24.
+- Destaque ciano #2BCADD (a cor da gota da logo).
+- Branco #FFFFFF para o nome.
+- Estilo premium, limpo, moderno e minimalista. Nada de carros desenhados, bolhas de sabão de desenho animado, sombras exageradas ou efeitos de clipart.
+
+COMPOSIÇÃO
+- Logo anexada (símbolo "m" com a gota) CENTRALIZADA no cartão. Use a logo exatamente como está no arquivo, sem redesenhar, distorcer ou mudar as cores.
+- O nome "movacar" logo abaixo da logo, em branco, letras minúsculas, fonte grotesca moderna e encorpada (como Bricolage Grotesque ou similar).
+- Abaixo do nome, uma linha pequena em caixa alta, com letras espaçadas, em ciano claro: "ESTÉTICA AUTOMOTIVA A DOMICÍLIO".
+- Atrás da logo, um brilho suave de ciano e ondas circulares bem sutis saindo dela, como uma gota caindo na água.
+
+IMPORTANTE
+- Escreva os textos exatamente como acima, em português, com acentos corretos.
+- Não acrescente nenhum outro texto, telefone ou slogan na frente.

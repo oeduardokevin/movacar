@@ -1,0 +1,11 @@
+COMO PUBLICAR O SITE MOVACAR NA VERCEL
+======================================
+
+1) Precisa ter o Node.js instalado (https://nodejs.org/pt - versao LTS). So uma vez.
+2) De dois cliques em:  SUBIR-PARA-VERCEL.cmd
+3) Na primeira vez, o navegador abre pedindo login na Vercel -> entre com a
+   mesma conta onde o projeto "movacar" esta.
+4) Espere 1-2 minutos. Ao terminar, o site abre sozinho:
+   https://movacar.com.br
+
+A pasta ".vercel" (oculta) ja liga este codigo ao projeto certo. Nao apague.

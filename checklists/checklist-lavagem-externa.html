@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1B24">
+<title>Lavagem externa Movacar</title>
+<style>
+  /* Layout: uma coluna de bolso. Etapas numeradas na ordem real do trabalho; cada item é uma linha inteira tocável. */
+  :root {
+    --bg: #EDF3F5; --surface: #FFFFFF; --surface-2: #F4F8F9;
+    --ink: #0B1B24; --ink-2: #41545E; --ink-3: #6B7C85;
+    --line: #D5E0E4; --aqua: #10B3C8; --aqua-deep: #08788A; --aqua-soft: #DDF4F7;
+    --sun-soft: #FFF1D2; --sun-ink: #7A4E00;
+    --good: #12805C; --good-soft: #DDF3EA; --bad: #B4322A; --bad-soft: #FBE4E2;
+    --display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #06131A; --surface: #0D212B; --surface-2: #112934;
+      --ink: #EAF2F4; --ink-2: #B4C4CB; --ink-3: #8A9CA5;
+      --line: #1E3A46; --aqua: #25C7DB; --aqua-deep: #6FDDEB; --aqua-soft: #0F3540;
+      --sun-soft: #3A2C0C; --sun-ink: #FFD98A;
+      --good: #4CD3A2; --good-soft: #0E3328; --bad: #FF8E85; --bad-soft: #3A1614;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #06131A; --surface: #0D212B; --surface-2: #112934;
+    --ink: #EAF2F4; --ink-2: #B4C4CB; --ink-3: #8A9CA5;
+    --line: #1E3A46; --aqua: #25C7DB; --aqua-deep: #6FDDEB; --aqua-soft: #0F3540;
+    --sun-soft: #3A2C0C; --sun-ink: #FFD98A;
+    --good: #4CD3A2; --good-soft: #0E3328; --bad: #FF8E85; --bad-soft: #3A1614;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 700px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; display: flex; flex-direction: column; gap: 18px; }
+  form { display: flex; flex-direction: column; gap: 18px; margin: 0; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2.5px solid var(--aqua); outline-offset: 2px; border-radius: 8px; }
+  .js-only { display: none; }
+  .js .js-only { display: flex; }
+
+  header.top { padding-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--aqua-deep); }
+  h1 { margin: 0; font-family: var(--display); font-size: 32px; line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; }
+  .lede { margin: 0; color: var(--ink-2); max-width: 60ch; }
+
+  /* progresso fixo (só quando o script roda) */
+  .bar { position: -webkit-sticky; position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 5; margin-inline: -16px; padding: 12px 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .bar-row b { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .bar-row span { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .track { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--aqua); transition: width 0.25s ease; }
+
+  /* índice das etapas: funciona sem script */
+  .dots { display: flex; gap: 6px; }
+  .dots a { flex: 1; min-height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-size: 15px; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .dots a.done { background: var(--good-soft); border-color: transparent; color: var(--good); }
+  .dots a.part { border-color: var(--aqua); color: var(--aqua-deep); }
+
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .note { padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .note h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+  .note ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--ink-2); }
+  .note li { display: flex; gap: 10px; align-items: baseline; }
+  .note li b { color: var(--ink); font-weight: 650; }
+  .tag { flex: none; min-width: 22px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 7px; background: var(--aqua-soft); color: var(--aqua-deep); font-size: 12.5px; font-weight: 700; }
+
+  .mix { padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .mix h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+  .mix table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .mix th, .mix td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+  .mix thead th { border-top: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); padding-top: 0; }
+  .mix tbody th { font-weight: 700; }
+  .mix td { color: var(--ink-2); }
+  .mix td b { color: var(--aqua-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mix .sub { margin: 0; font-size: 13.5px; color: var(--ink-2); padding: 10px 12px; border-radius: 12px; background: var(--sun-soft); }
+  .mix .sub b { color: var(--sun-ink); }
+  .mix tbody th small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-3); white-space: normal; }
+  .warn b { font-weight: 750; }
+  .stage { scroll-margin-top: 96px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+  .stage-head { padding: 16px 16px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+  .n { grid-row: span 2; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--ink); color: var(--bg); font-family: var(--display); font-size: 22px; font-weight: 700; }
+  .stage.done .n { background: var(--good); color: var(--surface); }
+  .stage h2 { margin: 0; font-family: var(--display); font-size: 21px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 700; }
+  .with { margin: 0; font-size: 14px; color: var(--ink-3); }
+  .with b { color: var(--aqua-deep); font-weight: 650; }
+  .how { margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14.5px; color: var(--ink-2); }
+  .how b { color: var(--ink); }
+  .warn { margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: var(--sun-soft); color: var(--sun-ink); font-size: 14.5px; font-weight: 550; }
+  .items { list-style: none; margin: 0; padding: 0 6px; }
+  .items label { display: flex; gap: 14px; align-items: flex-start; min-height: 54px; padding: 13px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .items li + li label { border-top: 1px solid var(--line); }
+  /* caixa de marcar nativa do aparelho: funciona em qualquer celular, com ou sem script */
+  .items input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--good); cursor: pointer; }
+  .txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .txt b { font-weight: 600; overflow-wrap: anywhere; }
+  .txt small { font-size: 14px; color: var(--ink-3); }
+  input:checked + .txt b { color: var(--ink-3); text-decoration: line-through; }
+  .stage-foot { padding: 8px 16px 14px; justify-content: space-between; align-items: center; gap: 12px; }
+  .stage-foot span { font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .btn { min-height: 46px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 650; font-size: 15px; cursor: pointer; }
+  .btn.danger { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+
+  .end { padding: 18px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .end p { margin: 0; color: var(--ink-2); }
+  .end details { border-radius: 14px; }
+  .end summary { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 650; cursor: pointer; list-style: none; }
+  .end summary::-webkit-details-marker { display: none; }
+  .end details[open] summary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+  .end .confirm { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .ok { padding: 14px 16px; border-radius: 16px; background: var(--good-soft); color: var(--good); font-weight: 650; }
+  footer { font-size: 13.5px; color: var(--ink-3); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .track i { transition: none; } }
+  @media print { .bar, .end, .stage-foot { display: none !important; } body { background: #fff; } .stage { break-inside: avoid; } }
+
+  [hidden] { display: none !important; }</style>
+</head>
+<body>
+
+<div class="wrap">
+  <form id="lista" autocomplete="off">
+  <header class="top">
+    <span class="eyebrow">Movacar · padrão da equipe</span>
+    <h1>Lavagem externa, passo a passo</h1>
+    <p class="lede">Siga as 9 etapas na ordem: rodas, pré-lavagem, lavagem com dois baldes, acabamentos e proteção. Toque em cada item ao terminar.</p>
+  </header>
+
+  <div class="bar js-only" aria-live="polite">
+    <div class="bar-row"><b id="bar-title">Etapa 1: Preparar antes de molhar</b><span id="bar-count">0 de 57</span></div>
+    <div class="track"><i id="bar-fill"></i></div>
+  </div>
+
+  <nav class="dots" aria-label="Ir para a etapa">
+    <a href="#e-prep" id="d-prep" aria-label="Etapa 1: Preparar antes de molhar">1</a>
+    <a href="#e-rodas" id="d-rodas" aria-label="Etapa 2: Rodas e caixas de roda">2</a>
+    <a href="#e-pre" id="d-pre" aria-label="Etapa 3: Pré-lavagem, sem encostar no carro">3</a>
+    <a href="#e-lavagem" id="d-lavagem" aria-label="Etapa 4: Lavagem com dois baldes">4</a>
+    <a href="#e-caixa" id="d-caixa" aria-label="Etapa 5: Acabamento das caixas de roda">5</a>
+    <a href="#e-pneus" id="d-pneus" aria-label="Etapa 6: Pretinho nos pneus">6</a>
+    <a href="#e-vidros" id="d-vidros" aria-label="Etapa 7: Vidros por fora">7</a>
+    <a href="#e-v80" id="d-v80" aria-label="Etapa 8: Proteção e brilho da pintura">8</a>
+    <a href="#e-entrega" id="d-entrega" aria-label="Etapa 9: Conferir e entregar">9</a>
+  </nav>
+
+  <section class="mix" aria-label="Produtos e diluições">
+    <h2>Produtos e diluições</h2>
+    <table>
+      <thead><tr><th scope="col">Produto e uso</th><th scope="col">Diluição</th><th scope="col">Como misturar</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">V-Mol<small>Rodas, caixas de roda, piche</small></th><td><b>1:10</b></td><td>100 ml + 900 ml de água</td></tr>
+        <tr><th scope="row">V-Mol<small>Pré-lavagem do carro</small></th><td><b>1:20</b></td><td>50 ml + 950 ml de água</td></tr>
+        <tr><th scope="row">V-Floc<small>Balde de shampoo</small></th><td><b>1:400</b></td><td>25 ml em 10 litros</td></tr>
+        <tr><th scope="row">V-Floc<small>Canhão de espuma (se tiver)</small></th><td><b>1:20</b></td><td>50 ml + 950 ml de água</td></tr>
+        <tr><th scope="row">Restaurax<small>Plástico das caixas de roda</small></th><td>Puro</td><td>Pouco, no aplicador</td></tr>
+        <tr><th scope="row">Revox<small>Lateral dos pneus</small></th><td>Puro</td><td>No aplicador de pneu</td></tr>
+        <tr><th scope="row">Glazy<small>Vidros e retrovisores</small></th><td>Puro</td><td>Uma borrifada por vidro</td></tr>
+        <tr><th scope="row">V80<small>Pintura</small></th><td>Puro</td><td>Agite; pouco, no aplicador</td></tr>
+      </tbody>
+    </table>
+    <p class="sub">Ainda não temos: <b>Impact</b> (usamos V-Mol 1:10 nas rodas), <b>Strike</b> (V-Mol 1:10 no ponto do piche), <b>Ecoblack</b> (Restaurax só no plástico da caixa de roda) e <b>Shiny</b> (usamos o Revox).</p>
+  </section>
+
+  <section class="rules" aria-label="Regras antes de começar">
+    <div class="note">
+      <h2>Quatro regras que evitam risco na pintura</h2>
+      <ul>
+        <li><span class="tag">1</span><span><b>Frio e na sombra.</b> Carro e rodas quentes secam o produto e mancham.</span></li>
+        <li><span class="tag">2</span><span><b>Produto não seca no carro.</b> Começou a secar, borrife ou enxágue.</span></li>
+        <li><span class="tag">3</span><span><b>De cima para baixo.</b> As partes baixas, mais sujas, ficam para o fim.</span></li>
+        <li><span class="tag">4</span><span><b>Rodas primeiro.</b> A sujeira delas não respinga no carro já lavado.</span></li>
+      </ul>
+    </div>
+    <div class="note">
+      <h2>Um pano para cada função</h2>
+      <ul>
+        <li><span class="tag">R</span><span><b>Rodas</b>: escovas e pano só de roda. Nunca encostam na pintura.</span></li>
+        <li><span class="tag">S</span><span><b>Secagem</b>: toalha 50x90, só na lataria limpa.</span></li>
+        <li><span class="tag">V</span><span><b>Vidros</b>: dois panos só para o Glazy.</span></li>
+        <li><span class="tag">P</span><span><b>Proteção</b>: pano do V80 e pano do Restaurax, separados.</span></li>
+      </ul>
+    </div>
+  </section>
+
+    <section class="stage" id="e-prep" aria-labelledby="h-prep">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">1</span>
+        <h2 id="h-prep">Preparar antes de molhar</h2>
+        <p class="with">Sem produto no carro ainda</p>
+      </div>
+      <p class="warn">Carro e rodas precisam estar <b>frios e na sombra</b>. Produto em lataria quente seca na hora e mancha.</p>
+      <ul class="items">
+        <li><label for="c-prep-0"><input type="checkbox" id="c-prep-0" name="c-prep-0" data-stage="prep"><span class="txt"><b>Carro na sombra; mão no capô e na roda: estão frios</b><small>Se não houver sombra, trabalhe uma metade do carro por vez.</small></span></label></li>
+        <li><label for="c-prep-1"><input type="checkbox" id="c-prep-1" name="c-prep-1" data-stage="prep"><span class="txt"><b>Foto de antes tirada no app</b><small>Modo rua, antes de iniciar o serviço. Fotografe arranhões que já existiam.</small></span></label></li>
+        <li><label for="c-prep-2"><input type="checkbox" id="c-prep-2" name="c-prep-2" data-stage="prep"><span class="txt"><b>Vidros e portas fechados, antena retirada</b></span></label></li>
+        <li><label for="c-prep-3"><input type="checkbox" id="c-prep-3" name="c-prep-3" data-stage="prep"><span class="txt"><b>Lavadora carregada e mangueira ligada na torneira (ou nossa água pronta)</b></span></label></li>
+        <li><label for="c-prep-4"><input type="checkbox" id="c-prep-4" name="c-prep-4" data-stage="prep"><span class="txt"><b>Borrifador 1 marcado RODAS: 100 ml de V-Mol + 900 ml de água</b><small>Diluição 1:10.</small></span></label></li>
+        <li><label for="c-prep-5"><input type="checkbox" id="c-prep-5" name="c-prep-5" data-stage="prep"><span class="txt"><b>Borrifador 2 marcado PRÉ: 50 ml de V-Mol + 950 ml de água</b><small>Diluição 1:20.</small></span></label></li>
+        <li><label for="c-prep-6"><input type="checkbox" id="c-prep-6" name="c-prep-6" data-stage="prep"><span class="txt"><b>Balde 1: só água limpa</b><small>É onde a luva é enxaguada antes de voltar ao shampoo.</small></span></label></li>
+        <li><label for="c-prep-7"><input type="checkbox" id="c-prep-7" name="c-prep-7" data-stage="prep"><span class="txt"><b>Balde 2: 10 litros de água + 25 ml de V-Floc</b><small>Diluição 1:400. Mexa para espumar.</small></span></label></li>
+        <li><label for="c-prep-8"><input type="checkbox" id="c-prep-8" name="c-prep-8" data-stage="prep"><span class="txt"><b>Escovas e pincéis de roda, luva, toalha de secagem, aplicadores e panos separados</b><small>Veja a regra dos panos no topo.</small></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-prep">0 de 9</span><button type="button" class="btn" data-all="prep">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-rodas" aria-labelledby="h-rodas">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">2</span>
+        <h2 id="h-rodas">Rodas e caixas de roda</h2>
+        <p class="with"><b>V-Mol 1:10</b> (no lugar do Impact) + pincel e escovas + lavadora</p>
+      </div>
+      <p class="how">Uma roda por vez. Borrife, deixe agir <b>1 a 2 minutos sem secar</b>, esfregue e enxágue. Depois passe para a próxima.</p>
+      <p class="warn">Nunca em roda quente. Em roda polida ou diamantada, teste antes num cantinho. Escova e pano de roda nunca encostam na pintura.</p>
+      <ul class="items">
+        <li><label for="c-rodas-0"><input type="checkbox" id="c-rodas-0" name="c-rodas-0" data-stage="rodas"><span class="txt"><b>Roda 1: V-Mol na roda, no pneu e na caixa de roda</b><small>Borrife a parte de dentro da roda também.</small></span></label></li>
+        <li><label for="c-rodas-1"><input type="checkbox" id="c-rodas-1" name="c-rodas-1" data-stage="rodas"><span class="txt"><b>Roda 1: pincel nos raios, porcas e atrás dos raios; escova no pneu e na caixa de roda</b></span></label></li>
+        <li><label for="c-rodas-2"><input type="checkbox" id="c-rodas-2" name="c-rodas-2" data-stage="rodas"><span class="txt"><b>Roda 1: enxágue forte com a lavadora, de cima para baixo</b></span></label></li>
+        <li><label for="c-rodas-3"><input type="checkbox" id="c-rodas-3" name="c-rodas-3" data-stage="rodas"><span class="txt"><b>Roda 2: mesmo processo</b></span></label></li>
+        <li><label for="c-rodas-4"><input type="checkbox" id="c-rodas-4" name="c-rodas-4" data-stage="rodas"><span class="txt"><b>Roda 3: mesmo processo</b></span></label></li>
+        <li><label for="c-rodas-5"><input type="checkbox" id="c-rodas-5" name="c-rodas-5" data-stage="rodas"><span class="txt"><b>Roda 4: mesmo processo</b></span></label></li>
+        <li><label for="c-rodas-6"><input type="checkbox" id="c-rodas-6" name="c-rodas-6" data-stage="rodas"><span class="txt"><b>Nenhuma roda ficou com produto secando ou espuma branca</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-rodas">0 de 7</span><button type="button" class="btn" data-all="rodas">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-pre" aria-labelledby="h-pre">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">3</span>
+        <h2 id="h-pre">Pré-lavagem, sem encostar no carro</h2>
+        <p class="with"><b>V-Mol 1:20</b> + lavadora</p>
+      </div>
+      <p class="how">Aqui ninguém esfrega. O produto e a água soltam o barro e a areia, que riscariam a pintura se fossem esfregados.</p>
+      <ul class="items">
+        <li><label for="c-pre-0"><input type="checkbox" id="c-pre-0" name="c-pre-0" data-stage="pre"><span class="txt"><b>Enxágue geral com a lavadora, de cima para baixo</b><small>Tira a poeira solta antes do produto.</small></span></label></li>
+        <li><label for="c-pre-1"><input type="checkbox" id="c-pre-1" name="c-pre-1" data-stage="pre"><span class="txt"><b>V-Mol 1:20 no carro inteiro, de cima para baixo</b><small>Teto, vidros, capô e porta-malas, laterais e, por último, as partes baixas.</small></span></label></li>
+        <li><label for="c-pre-2"><input type="checkbox" id="c-pre-2" name="c-pre-2" data-stage="pre"><span class="txt"><b>Deixe agir de 2 a 3 minutos sem deixar secar</b><small>Começou a secar? Borrife de novo ou enxágue aquela parte.</small></span></label></li>
+        <li><label for="c-pre-3"><input type="checkbox" id="c-pre-3" name="c-pre-3" data-stage="pre"><span class="txt"><b>Piche e bichinhos: V-Mol 1:10 direto no ponto, 1 a 2 minutos, e jato da lavadora</b><small>Não raspe nem esfregue. Se não sair, anote e avise o cliente. O Strike resolve, quando tivermos.</small></span></label></li>
+        <li><label for="c-pre-4"><input type="checkbox" id="c-pre-4" name="c-pre-4" data-stage="pre"><span class="txt"><b>Enxágue completo de cima para baixo, sem tocar no carro</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-pre">0 de 5</span><button type="button" class="btn" data-all="pre">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-lavagem" aria-labelledby="h-lavagem">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">4</span>
+        <h2 id="h-lavagem">Lavagem com dois baldes</h2>
+        <p class="with"><b>V-Floc</b>: balde 1:400 · canhão de espuma 1:20 (50 ml + 950 ml de água)</p>
+      </div>
+      <p class="how">Luva no balde de shampoo, uma parte do carro, luva no balde de água para soltar a sujeira, e só então de volta ao shampoo. Movimentos retos, sem força e sem círculos.</p>
+      <p class="warn">A luva caiu no chão? Não volta para o carro: enxágue bem ou troque.</p>
+      <ul class="items">
+        <li><label for="c-lavagem-0"><input type="checkbox" id="c-lavagem-0" name="c-lavagem-0" data-stage="lavagem"><span class="txt"><b>Se tiver canhão: espuma de V-Floc no carro todo, 2 minutos e enxágue</b><small>Pode repetir uma vez em carro muito sujo.</small></span></label></li>
+        <li><label for="c-lavagem-1"><input type="checkbox" id="c-lavagem-1" name="c-lavagem-1" data-stage="lavagem"><span class="txt"><b>Teto e vidros</b></span></label></li>
+        <li><label for="c-lavagem-2"><input type="checkbox" id="c-lavagem-2" name="c-lavagem-2" data-stage="lavagem"><span class="txt"><b>Capô e tampa do porta-malas</b></span></label></li>
+        <li><label for="c-lavagem-3"><input type="checkbox" id="c-lavagem-3" name="c-lavagem-3" data-stage="lavagem"><span class="txt"><b>Laterais, parte de cima: portas e para-lamas até a linha das maçanetas</b></span></label></li>
+        <li><label for="c-lavagem-4"><input type="checkbox" id="c-lavagem-4" name="c-lavagem-4" data-stage="lavagem"><span class="txt"><b>Para-choques, retrovisores, grade e emblemas</b></span></label></li>
+        <li><label for="c-lavagem-5"><input type="checkbox" id="c-lavagem-5" name="c-lavagem-5" data-stage="lavagem"><span class="txt"><b>Por último, as partes baixas: soleiras e a parte de baixo das portas</b><small>É a parte mais suja. Por isso fica para o fim.</small></span></label></li>
+        <li><label for="c-lavagem-6"><input type="checkbox" id="c-lavagem-6" name="c-lavagem-6" data-stage="lavagem"><span class="txt"><b>Enxágue final de cima para baixo, sem deixar espuma em frestas</b></span></label></li>
+        <li><label for="c-lavagem-7"><input type="checkbox" id="c-lavagem-7" name="c-lavagem-7" data-stage="lavagem"><span class="txt"><b>Soprador nas frestas, retrovisores, grade, emblemas, maçanetas e rodas</b></span></label></li>
+        <li><label for="c-lavagem-8"><input type="checkbox" id="c-lavagem-8" name="c-lavagem-8" data-stage="lavagem"><span class="txt"><b>Secagem com a toalha 50x90 aberta, puxando sem esfregar</b></span></label></li>
+        <li><label for="c-lavagem-9"><input type="checkbox" id="c-lavagem-9" name="c-lavagem-9" data-stage="lavagem"><span class="txt"><b>Portas abertas: batentes e soleiras secos</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-lavagem">0 de 10</span><button type="button" class="btn" data-all="lavagem">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-caixa" aria-labelledby="h-caixa">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">5</span>
+        <h2 id="h-caixa">Acabamento das caixas de roda</h2>
+        <p class="with"><b>Restaurax</b> puro (no lugar do Ecoblack) + aplicador</p>
+      </div>
+      <p class="how">Só na parte de <b>plástico</b> da caixa de roda, já seca. Camada fina, de cima para baixo, e tire o excesso com o pano.</p>
+      <p class="warn">Nada de Restaurax na pintura, no disco de freio ou no pneu. E o Revox não serve aqui: a Vonixx não indica Revox em plástico.</p>
+      <ul class="items">
+        <li><label for="c-caixa-0"><input type="checkbox" id="c-caixa-0" name="c-caixa-0" data-stage="caixa"><span class="txt"><b>Caixas de roda secas (soprador, se precisar)</b></span></label></li>
+        <li><label for="c-caixa-1"><input type="checkbox" id="c-caixa-1" name="c-caixa-1" data-stage="caixa"><span class="txt"><b>Pouco Restaurax no aplicador e camada fina nas 4 caixas de roda</b></span></label></li>
+        <li><label for="c-caixa-2"><input type="checkbox" id="c-caixa-2" name="c-caixa-2" data-stage="caixa"><span class="txt"><b>Excesso retirado com o pano do Restaurax, sem pingos na lataria</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-caixa">0 de 3</span><button type="button" class="btn" data-all="caixa">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-pneus" aria-labelledby="h-pneus">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">6</span>
+        <h2 id="h-pneus">Pretinho nos pneus</h2>
+        <p class="with"><b>Revox</b> puro + aplicador de pneu</p>
+      </div>
+      <p class="how">Pneu limpo e seco. Aplique por igual na lateral, sem falhas. Quer mais brilho? Uma segunda camada depois de 5 minutos.</p>
+      <p class="warn">Só na lateral do pneu, nunca na banda de rodagem: o pneu perde aderência. Respingou na roda ou na lataria? Tire na hora com pano limpo.</p>
+      <ul class="items">
+        <li><label for="c-pneus-0"><input type="checkbox" id="c-pneus-0" name="c-pneus-0" data-stage="pneus"><span class="txt"><b>Pneu 1</b></span></label></li>
+        <li><label for="c-pneus-1"><input type="checkbox" id="c-pneus-1" name="c-pneus-1" data-stage="pneus"><span class="txt"><b>Pneu 2</b></span></label></li>
+        <li><label for="c-pneus-2"><input type="checkbox" id="c-pneus-2" name="c-pneus-2" data-stage="pneus"><span class="txt"><b>Pneu 3</b></span></label></li>
+        <li><label for="c-pneus-3"><input type="checkbox" id="c-pneus-3" name="c-pneus-3" data-stage="pneus"><span class="txt"><b>Pneu 4</b></span></label></li>
+        <li><label for="c-pneus-4"><input type="checkbox" id="c-pneus-4" name="c-pneus-4" data-stage="pneus"><span class="txt"><b>Segunda camada, se o cliente quiser mais brilho</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-pneus">0 de 5</span><button type="button" class="btn" data-all="pneus">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-vidros" aria-labelledby="h-vidros">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">7</span>
+        <h2 id="h-vidros">Vidros por fora</h2>
+        <p class="with"><b>Glazy</b> puro + 2 panos só de vidro</p>
+      </div>
+      <p class="how">Uma borrifada por vidro. O pano 1 espalha e limpa; o pano 2, seco, tira o excesso e evita manchas.</p>
+      <ul class="items">
+        <li><label for="c-vidros-0"><input type="checkbox" id="c-vidros-0" name="c-vidros-0" data-stage="vidros"><span class="txt"><b>Para-brisa</b></span></label></li>
+        <li><label for="c-vidros-1"><input type="checkbox" id="c-vidros-1" name="c-vidros-1" data-stage="vidros"><span class="txt"><b>Vidros das 4 portas</b></span></label></li>
+        <li><label for="c-vidros-2"><input type="checkbox" id="c-vidros-2" name="c-vidros-2" data-stage="vidros"><span class="txt"><b>Vidro traseiro</b></span></label></li>
+        <li><label for="c-vidros-3"><input type="checkbox" id="c-vidros-3" name="c-vidros-3" data-stage="vidros"><span class="txt"><b>Retrovisores e faróis</b></span></label></li>
+        <li><label for="c-vidros-4"><input type="checkbox" id="c-vidros-4" name="c-vidros-4" data-stage="vidros"><span class="txt"><b>Cromados e plásticos lisos: Glazy borrifado no pano, não na peça</b></span></label></li>
+        <li><label for="c-vidros-5"><input type="checkbox" id="c-vidros-5" name="c-vidros-5" data-stage="vidros"><span class="txt"><b>Conferido contra a luz: sem manchas nem marcas de pano</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-vidros">0 de 6</span><button type="button" class="btn" data-all="vidros">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-v80" aria-labelledby="h-v80">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">8</span>
+        <h2 id="h-v80">Proteção e brilho da pintura</h2>
+        <p class="with"><b>V80</b> puro, agitado + aplicador de espuma</p>
+      </div>
+      <p class="how">Pintura limpa, seca e fria, na sombra. Pouco produto, em círculos, uma parte do carro por vez. Espere <b>15 minutos</b> de cura e tire com microfibra limpa e seca até brilhar.</p>
+      <p class="warn">V80 só na pintura: nada em plástico, borracha, vidro ou carro vitrificado. Respingou no vidro? Passe Glazy de novo.</p>
+      <ul class="items">
+        <li><label for="c-v80-0"><input type="checkbox" id="c-v80-0" name="c-v80-0" data-stage="v80"><span class="txt"><b>Frasco bem agitado</b></span></label></li>
+        <li><label for="c-v80-1"><input type="checkbox" id="c-v80-1" name="c-v80-1" data-stage="v80"><span class="txt"><b>Capô, teto e porta-malas</b></span></label></li>
+        <li><label for="c-v80-2"><input type="checkbox" id="c-v80-2" name="c-v80-2" data-stage="v80"><span class="txt"><b>Laterais e portas</b></span></label></li>
+        <li><label for="c-v80-3"><input type="checkbox" id="c-v80-3" name="c-v80-3" data-stage="v80"><span class="txt"><b>Para-choques (só a parte pintada)</b></span></label></li>
+        <li><label for="c-v80-4"><input type="checkbox" id="c-v80-4" name="c-v80-4" data-stage="v80"><span class="txt"><b>15 minutos de cura</b><small>Bom momento para adiantar a limpeza interna, que tem o próprio checklist.</small></span></label></li>
+        <li><label for="c-v80-5"><input type="checkbox" id="c-v80-5" name="c-v80-5" data-stage="v80"><span class="txt"><b>Excesso retirado com microfibra limpa e seca, em toda a pintura</b></span></label></li>
+        <li><label for="c-v80-6"><input type="checkbox" id="c-v80-6" name="c-v80-6" data-stage="v80"><span class="txt"><b>Conferido contra a luz: sem manchas nem marcas de produto</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-v80">0 de 7</span><button type="button" class="btn" data-all="v80">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-entrega" aria-labelledby="h-entrega">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">9</span>
+        <h2 id="h-entrega">Conferir e entregar</h2>
+        <p class="with">Olho e mão em tudo</p>
+      </div>
+      <ul class="items">
+        <li><label for="c-entrega-0"><input type="checkbox" id="c-entrega-0" name="c-entrega-0" data-stage="entrega"><span class="txt"><b>Volta completa no carro: sem espuma, pingos ou marcas de produto</b></span></label></li>
+        <li><label for="c-entrega-1"><input type="checkbox" id="c-entrega-1" name="c-entrega-1" data-stage="entrega"><span class="txt"><b>Rodas sem resíduo branco; pneus sem pretinho escorrido</b></span></label></li>
+        <li><label for="c-entrega-2"><input type="checkbox" id="c-entrega-2" name="c-entrega-2" data-stage="entrega"><span class="txt"><b>Batentes, soleiras e frestas secos</b></span></label></li>
+        <li><label for="c-entrega-3"><input type="checkbox" id="c-entrega-3" name="c-entrega-3" data-stage="entrega"><span class="txt"><b>Foto de depois tirada no app</b></span></label></li>
+        <li><label for="c-entrega-4"><input type="checkbox" id="c-entrega-4" name="c-entrega-4" data-stage="entrega"><span class="txt"><b>Material recolhido: panos sujos separados dos limpos, frascos fechados, baldes vazios</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-entrega">0 de 5</span><button type="button" class="btn" data-all="entrega">Marcar etapa toda</button></div>
+    </section>
+
+  <section class="end" aria-label="Fim do carro">
+    <div class="ok" id="all-done" hidden>Lavagem externa concluída. Tire a foto de depois e finalize no app.</div>
+    <p>Terminou este carro? Limpe as marcações para começar o próximo.</p>
+    <details id="novo">
+      <summary>Próximo carro</summary>
+      <div class="confirm">
+        <span>Isso apaga as marcações deste carro.</span>
+        <button type="reset" class="btn danger">Limpar todas as marcações</button>
+      </div>
+    </details>
+  </section>
+
+  <footer>Produtos Vonixx do kit Movacar: V-Mol, V-Floc, Restaurax, Revox, Glazy e V80, mais lavadora a bateria, soprador, escovas, pincel, luva de microfibra e toalha de secagem. As diluições seguem os rótulos da Vonixx (V-Mol: 1:10 para sujeira pesada, 1:50 para média). O 1:20 da pré-lavagem fica entre as duas, como no método de lavagem da equipe.</footer>
+  </form>
+</div>
+
+<script>
+(function () {
+  try {
+    var root = document.documentElement
+    var form = document.getElementById('lista')
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-stage]'))
+    if (!form || !boxes.length) return
+    var KEY = 'movacar-lavagem-externa-v1'
+    var saved = {}
+    try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {} } catch (e) { saved = {} }
+    boxes.forEach(function (el) { if (saved[el.id]) el.checked = true })
+    var stages = []
+    boxes.forEach(function (el) { if (stages.indexOf(el.getAttribute('data-stage')) < 0) stages.push(el.getAttribute('data-stage')) })
+    var byStage = function (id) { return boxes.filter(function (el) { return el.getAttribute('data-stage') === id }) }
+    var get = function (id) { return document.getElementById(id) }
+    var save = function () {
+      var st = {}
+      boxes.forEach(function (el) { if (el.checked) st[el.id] = 1 })
+      try { window.localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {}
+    }
+    var paint = function () {
+      var sum = 0, next = null
+      stages.forEach(function (id, n) {
+        var list = byStage(id), c = list.filter(function (el) { return el.checked }).length, full = c === list.length
+        sum += c
+        if (!full && next === null) next = n
+        var sec = get('e-' + id), k = get('k-' + id), d = get('d-' + id), b = document.querySelector('[data-all="' + id + '"]')
+        if (sec) sec.className = 'stage' + (full ? ' done' : '')
+        if (k) k.textContent = c + ' de ' + list.length
+        if (d) d.className = full ? 'done' : c > 0 ? 'part' : ''
+        if (b) b.textContent = full ? 'Desmarcar etapa' : 'Marcar etapa toda'
+      })
+      var fill = get('bar-fill'), count = get('bar-count'), title = get('bar-title'), ok = get('all-done')
+      if (fill) fill.style.width = Math.round((sum / boxes.length) * 100) + '%'
+      if (count) count.textContent = sum + ' de ' + boxes.length
+      if (title) {
+        if (next === null) title.textContent = 'Lavagem externa concluída'
+        else { var h = get('h-' + stages[next]); title.textContent = 'Etapa ' + (next + 1) + ': ' + (h ? h.textContent.split(',')[0] : '') }
+      }
+      if (ok) ok.hidden = next !== null
+    }
+    form.addEventListener('submit', function (e) { e.preventDefault() })
+    form.addEventListener('change', function () { save(); paint() })
+    form.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-all]') : null
+      if (!b) return
+      var list = byStage(b.getAttribute('data-all'))
+      var on = list.some(function (el) { return !el.checked })
+      list.forEach(function (el) { el.checked = on })
+      save(); paint()
+    })
+    form.addEventListener('reset', function () {
+      window.setTimeout(function () {
+        save(); paint()
+        var d = get('novo'); if (d) d.open = false
+        try { window.scrollTo(0, 0) } catch (e) {}
+      }, 0)
+    })
+    root.className = (root.className ? root.className + ' ' : '') + 'js'
+    paint()
+    try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return {} }) } catch (e) {}
+  } catch (err) { /* sem script a lista segue completa e marcável */ }
+})()
+</script>
+</body>
+</html>

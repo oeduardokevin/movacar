@@ -1,0 +1,116 @@
+/* ================================================================
+   Acompanhamento da lavagem: etapas pelo relógio + fotos de antes e depois
+   ================================================================ */
+
+/* ---------------------------------------------------------------- cliente: lavando agora */
+.wash-live { display: flex; flex-direction: column; gap: 16px; }
+.wl-now { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+.wl-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--aqua-deep); }
+.wl-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); color: var(--sun); animation: pulse 1.6s infinite; }
+.wl-now h3 { font-size: clamp(28px, 7.4vw, 40px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.04; margin-top: 6px; }
+.wl-now p { margin-top: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.45; max-width: 44ch; }
+
+.wl-bar { display: flex; gap: 5px; }
+.wl-seg { position: relative; flex: 1 1 0; height: 10px; border-radius: 99px; background: var(--line-2); overflow: hidden; }
+.wl-seg i { position: absolute; inset: 0; border-radius: inherit; background: var(--aqua); transform-origin: left center; transition: transform 1.2s linear, background-color 0.4s; }
+.wl-seg.done i { background: var(--aqua-deep); }
+/* trecho em andamento: um reflexo de água atravessando */
+.wl-seg.on::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); transform: translateX(-100%); animation: wl-sheen 2.4s var(--ease-out) infinite; }
+@keyframes wl-sheen { to { transform: translateX(100%); } }
+
+.wl-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 28px; margin: 0; }
+.wl-facts div { display: flex; flex-direction: column; line-height: 1.25; }
+.wl-facts dt { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.wl-facts dd { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.wl-late { font-size: 14.5px; color: var(--ink-2); }
+
+.wash-steps { list-style: none; margin: 0; padding: 14px 16px; display: flex; flex-direction: column; border-radius: 18px; background: var(--surface-2); }
+.wash-steps li { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding-bottom: 14px; font-size: 15px; }
+.wash-steps li:last-child { padding-bottom: 0; }
+.wash-steps li::before { content: ''; position: absolute; left: 10px; top: 22px; bottom: 0; width: 2px; background: var(--line-2); }
+.wash-steps li:last-child::before { display: none; }
+.wash-steps li.done::before { background: var(--aqua-deep); }
+.ws-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line-2); }
+.ws-dot svg { width: 12px; height: 12px; stroke-width: 3.2; }
+.wash-steps .done .ws-dot { background: var(--aqua-deep); border-color: var(--aqua-deep); color: var(--surface); }
+.wash-steps .current .ws-dot { border-color: var(--aqua); background: var(--aqua); box-shadow: 0 0 0 4px color-mix(in srgb, var(--aqua) 22%, transparent); }
+.wash-steps b { font-weight: 600; line-height: 1.4; min-width: 0; }
+.wash-steps .current b { font-weight: 750; }
+.wash-steps .todo b { color: var(--ink-3); font-weight: 550; }
+.ws-time { font-size: 13.5px; color: var(--ink-3); }
+.wash-steps .current .ws-time { color: var(--aqua-deep); font-weight: 750; }
+
+/* ---------------------------------------------------------------- fotos */
+.photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 620px; }
+.photo-pair.single { grid-template-columns: minmax(0, 320px); }
+.ph { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--surface-2); cursor: zoom-in; }
+.ph img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease-out); }
+@media (hover: hover) { .ph:hover img { transform: scale(1.04); } }
+.ph:active img { transform: scale(0.98); }
+.ph-tag { position: absolute; left: 8px; top: 8px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 750; letter-spacing: 0.02em; background: rgba(6, 17, 23, 0.74); color: #fff; }
+.ph.depois .ph-tag { background: #10b3c8; color: #032a31; }
+.ph.sm { width: 104px; border-radius: 16px; box-shadow: var(--shadow-2); }
+.ph.sm .ph-tag { left: 6px; top: 6px; font-size: 11px; padding: 2px 8px; }
+.ph.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; border: 1.5px dashed var(--line-2); background: transparent; color: var(--ink-3); font-size: 13px; line-height: 1.3; text-align: center; cursor: default; }
+.ph.empty svg { width: 22px; height: 22px; }
+
+.lightbox { position: fixed; inset: 0; z-index: 120; display: grid; grid-template-rows: 1fr auto; place-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: #030a0e; color: #eaf5f7; }
+.lightbox img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 14px; }
+.lb-close, .lb-nav { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.14); color: inherit; cursor: pointer; }
+.lb-close { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 1; }
+.lb-close svg, .lb-nav svg { width: 22px; height: 22px; }
+.lb-nav:disabled { opacity: 0.3; cursor: default; }
+.lb-bar { display: flex; align-items: center; gap: 16px; min-height: 46px; }
+.lb-bar p { min-width: 120px; text-align: center; font-size: 15px; }
+.lb-bar span { color: rgba(234, 245, 247, 0.7); }
+
+/* ---------------------------------------------------------------- cliente: carro pronto */
+.ready-card { padding: 22px; border-radius: 28px; display: flex; flex-direction: column; gap: 16px; }
+.ready-card h2 { font-size: clamp(26px, 6.4vw, 36px); font-weight: 750; letter-spacing: -0.03em; margin-top: 4px; }
+.ready-card .eyebrow { color: var(--good); }
+.done-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14.5px; color: var(--ink-2); }
+.done-facts b { color: var(--ink); font-weight: 700; }
+
+/* ---------------------------------------------------------------- Modo rua: foto e etapa que o cliente vê */
+.shot { display: grid; grid-template-columns: 116px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: var(--r-3); background: var(--surface); border: 1px solid var(--line); }
+.shot-frame { position: relative; width: 116px; aspect-ratio: 4 / 3; display: grid; place-items: center; border-radius: 14px; overflow: hidden; background: var(--surface-2); border: 1.5px dashed var(--line-2); color: var(--ink-3); }
+.shot-frame > svg { width: 28px; height: 28px; }
+.shot-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot.has .shot-frame { border-color: transparent; }
+.shot-busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 17, 23, 0.5); color: #fff; }
+.shot-busy svg { width: 26px; height: 26px; animation: spin 0.9s linear infinite; }
+.shot-ok { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--good); color: #fff; }
+.shot-ok svg { width: 14px; height: 14px; stroke-width: 3.2; }
+.shot-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.shot-body > b { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.shot-body p { font-size: 14.5px; color: var(--ink-2); line-height: 1.4; }
+.shot.err .shot-body p { color: var(--bad); }
+.shot-body .link-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-size: 15px; }
+.shot-body .link-btn svg { width: 16px; height: 16px; }
+.shot-body .link-btn:disabled { opacity: 0.5; cursor: default; }
+
+.client-sees { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-3); background: var(--surface); border: 1px solid var(--line); }
+.cs-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.cs-head div { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.cs-head small { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.cs-head b { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.cs-head > span { flex: none; font-size: 13.5px; font-weight: 650; color: var(--ink-3); }
+.sa-skip { align-self: center; min-height: 44px; padding: 0 16px; font-size: 15px; }
+.sa-skip:disabled { opacity: 0.5; cursor: default; }
+
+@media (max-width: 420px) {
+  .ph.sm { width: 88px; }
+  .shot { grid-template-columns: 96px 1fr; }
+  .shot-frame { width: 96px; }
+}
+
+/* ---------------------------------------------------------------- detalhes nas telas do cliente */
+.nc-sub { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; color: var(--ink-2); }
+.nc-sub svg { width: 18px; height: 18px; flex: none; color: var(--aqua-deep); }
+.ready-card .eyebrow { display: inline-flex; align-items: center; gap: 6px; }
+.ready-card .eyebrow svg { width: 15px; height: 15px; }
+.li-photos { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: var(--aqua-deep); font-weight: 650; white-space: nowrap; }
+.li-photos svg { width: 13px; height: 13px; }
+
+/* a barra de ação ficou mais alta (botão + atalho): fundo quase sólido para o texto de trás não vazar */
+.street-action { background: color-mix(in srgb, var(--surface) 94%, transparent); }

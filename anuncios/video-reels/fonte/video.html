@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Movacar · anúncio 9:16</title>
+<style>
+@font-face{font-family:Bri;src:url(b.woff2);font-weight:200 800}
+@font-face{font-family:Fig;src:url(f.woff2);font-weight:300 900}
+:root{--ink:#0B1B24;--ink2:#3c505d;--aqua:#10B3C8;--aqua2:#2bd0e3;--deep:#07798a;--sun:#FFB020;--good:#1aa56a;--blue:#1958d6;--paper:#ffffff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1B24}
+body{font-family:Fig, sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.scene{position:absolute;inset:0;overflow:hidden;opacity:0}
+.abs{position:absolute}
+svg{display:block}
+
+/* legendas: caixas brancas por linha, palavra falada escurece, palavra-chave ganha marca-texto amarelo */
+.caps{position:absolute;left:0;right:0;top:1300px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:50;pointer-events:none}
+.cap{display:flex;flex-direction:column;align-items:center;gap:10px;position:absolute;top:0;opacity:0}
+.cap .ln{background:#fff;border-radius:18px;padding:10px 22px 12px;font:800 52px/1.08 Bri;letter-spacing:-.5px;box-shadow:0 18px 40px -18px rgba(5,25,35,.55);white-space:nowrap}
+.cap .w{color:#b7c3c9;display:inline-block;position:relative}
+.cap .w.hl::before{content:'';position:absolute;left:-6px;right:-6px;top:4px;bottom:0;border-radius:9px;background:var(--sun);transform-origin:left center;transform:scaleX(var(--hl,0));z-index:-1}
+.cap .w.hl{z-index:0}
+
+/* chips flutuantes */
+.chip{position:absolute;display:inline-flex;align-items:center;gap:14px;padding:16px 26px 16px 18px;border-radius:999px;background:#fff;font:700 34px/1 Fig;color:var(--ink);box-shadow:0 22px 44px -18px rgba(3,30,40,.55);white-space:nowrap;opacity:0;z-index:40}
+.chip i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--aqua);color:#032a31;font-style:normal}
+.chip i svg{width:30px;height:30px}
+.chip.green i{background:#22b36b;color:#fff}
+.chip.sun i{background:var(--sun);color:#2b1a00}
+.chip.dark{background:var(--ink);color:#fff}
+
+/* ---------- cena 1: carro sujo ---------- */
+#s1{background:#2a3a43}
+#s1 .title{position:absolute;left:0;right:0;top:300px;text-align:center;font:800 118px/1 Bri;letter-spacing:-3px;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.45)}
+#s1 .title span{display:inline-block;opacity:0}
+#s1 .title .y{color:var(--sun)}
+
+/* ---------- cena 2: fila ---------- */
+#s2{background:#bfe3f3}
+.clock{position:absolute;left:70px;top:290px;display:flex;align-items:center;gap:18px;opacity:0;z-index:30}
+.clock .face{width:150px;height:150px;border-radius:50%;background:#fff;border:8px solid var(--ink);position:relative;box-shadow:0 18px 36px -16px rgba(0,0,0,.5)}
+.clock .hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:var(--ink);border-radius:6px}
+.clock .hh{width:10px;height:38px;margin-left:-5px}
+.clock .mh{width:7px;height:54px;margin-left:-3.5px;background:#d6453b}
+.clock .pin{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink)}
+.clock .dig{display:flex;flex-direction:column;gap:10px}
+.clock .dig b{background:#fff;border-radius:16px;padding:10px 18px;font:800 44px/1 Bri;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+.clock .dig em{font-style:normal;background:#d6453b;color:#fff;border-radius:999px;padding:8px 16px;font:700 28px/1 Fig;opacity:0}
+
+/* ---------- cena 3 / 4 / 8: fundo da marca ---------- */
+.brandbg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#18b6c9 0%,#0b7f93 38%,#084f60 72%,#06303b 100%)}
+.rays{position:absolute;left:50%;top:-200px;width:2400px;height:2400px;margin-left:-1200px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 6deg,rgba(255,255,255,0) 6deg 18deg);border-radius:50%;opacity:.8}
+.bub{position:absolute;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.5),rgba(255,255,255,.04) 45%,rgba(255,255,255,0) 70%)}
+.pill-logo{position:absolute;left:50%;background:#fff;border-radius:999px;display:grid;place-items:center;box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
+.tag{position:absolute;left:0;right:0;text-align:center;font:800 76px/1.05 Bri;letter-spacing:-2px;color:#fff}
+.tag .y{color:var(--sun)}
+
+/* telefone */
+.phone{position:absolute;left:50%;width:560px;height:1212px;margin-left:-280px;border-radius:86px;background:#0d1418;padding:16px;box-shadow:0 60px 120px -40px rgba(0,0,0,.75),inset 0 0 0 3px #2a3740,inset 0 0 0 6px #0b1013;z-index:20}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:72px;overflow:hidden;background:linear-gradient(180deg,#eef4f6,#e3eef4)}
+/* tela do iPhone (390 x 871 pt): barra de status de 54 pt em cima, conteúdo do app, indicador de início embaixo */
+.phone .scr img{position:absolute;left:0;top:73px;width:528px;height:1071px;opacity:0}
+.phone .scr img.full{top:0;height:1180px}
+.phone .sbar{position:absolute;left:0;right:0;top:0;height:73px;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:6px 44px 0 64px;font:700 30px/1 Fig;color:#0B1B24;letter-spacing:-.3px}
+.phone .sbar svg{display:block}
+.phone .sbar .ic{display:flex;align-items:center;gap:9px}
+.phone .home{position:absolute;left:50%;bottom:14px;width:190px;height:9px;margin-left:-95px;border-radius:9px;background:#0B1B24;z-index:4;opacity:.85}
+.phone .island{position:absolute;left:50%;top:30px;width:150px;height:44px;margin-left:-75px;border-radius:30px;background:#05080a;z-index:5}
+.tap{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.55);border:5px solid rgba(255,255,255,.95);box-shadow:0 0 0 10px rgba(16,179,200,.25);opacity:0;z-index:30}
+.badge-top{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#22b36b;color:#fff;border-radius:999px;padding:14px 30px 14px 16px;font:800 40px/1 Bri;box-shadow:0 20px 40px -16px rgba(0,0,0,.5);opacity:0;z-index:45;white-space:nowrap}
+.badge-top i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:#22b36b}
+
+/* ---------- cena 5: mapa ---------- */
+#s5{background:#eef1ea}
+.mcard{position:absolute;left:60px;right:60px;top:1500px;background:#fff;border-radius:40px;padding:34px 36px;box-shadow:0 30px 60px -24px rgba(5,30,40,.45);display:grid;grid-template-columns:auto 1fr auto;gap:8px 24px;align-items:center;opacity:0;z-index:20}
+.mcard .ic{grid-row:1/3;width:96px;height:96px;border-radius:28px;display:grid;place-items:center;background:#e7f6f8}
+.mcard b{font:800 44px/1.05 Bri;letter-spacing:-1px}
+.mcard small{font:500 30px/1.2 Fig;color:#5d717c;grid-column:2}
+.mcard .st{grid-row:1;grid-column:3;font:800 28px/1 Fig;border-radius:999px;padding:10px 18px;background:#dff3ea;color:#127a4d;position:relative;white-space:nowrap}
+.mcard .bar{grid-column:1/4;height:12px;border-radius:12px;background:#e4ecef;margin-top:16px;overflow:hidden}
+.mcard .bar span{display:block;height:100%;width:0;background:var(--blue);border-radius:12px}
+.pinlabel{position:absolute;transform:translate(-50%,0);background:#fff;border-radius:22px;padding:14px 24px;box-shadow:0 16px 34px -14px rgba(5,30,40,.5);text-align:center;white-space:nowrap;opacity:0;z-index:12}
+.pinlabel b{display:block;font:800 36px/1.1 Bri}
+.pinlabel small{display:block;font:600 26px/1.2 Fig;color:#5d717c}
+
+/* ---------- cena 6: lavagem ---------- */
+#s6{background:radial-gradient(70% 50% at 50% 42%,#12414f 0%,#0a2531 55%,#06141b 100%)}
+.floor{position:absolute;left:-100px;right:-100px;top:1240px;height:700px;background:linear-gradient(180deg,rgba(43,208,227,.16),rgba(43,208,227,0) 60%);transform:perspective(600px) rotateX(60deg);transform-origin:top center}
+.lightbar{position:absolute;top:0;width:10px;height:900px;background:linear-gradient(180deg,rgba(43,208,227,.0),rgba(43,208,227,.55));filter:blur(2px)}
+.foam{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0%,#f3fbfd 55%,#d8eef3 100%);box-shadow:inset -6px -8px 14px rgba(120,170,185,.35);opacity:0}
+.drop{position:absolute;width:6px;border-radius:6px;background:linear-gradient(180deg,rgba(180,240,250,0),rgba(200,245,255,.95));opacity:0}
+.spark{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;opacity:0}
+
+/* ---------- cena 7: pagamento ---------- */
+#s7{background:linear-gradient(180deg,#e9f7fa 0%,#cdeef4 100%)}
+.paycard{position:absolute;left:90px;right:90px;top:330px;background:#fff;border-radius:56px;padding:60px 56px 56px;box-shadow:0 50px 90px -40px rgba(5,50,65,.45);opacity:0}
+.paycard h3{font:800 64px/1 Bri;letter-spacing:-1.5px;display:flex;align-items:center;gap:22px}
+.paycard h3 i{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#22b36b;color:#fff}
+.paycard .sub{font:500 34px/1.3 Fig;color:#5d717c;margin:18px 0 40px}
+.steps10{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px;margin-bottom:40px}
+.steps10 div{display:flex;align-items:center;gap:14px;font:600 30px/1.2 Fig;color:#3c505d;opacity:0}
+.steps10 div i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#dff3ea;color:#127a4d}
+.payrow{border-top:2px dashed #d7e3e7;padding-top:36px;display:flex;align-items:center;justify-content:space-between}
+.payrow span{font:600 34px/1 Fig;color:#5d717c}
+.payrow b{font:800 72px/1 Bri;letter-spacing:-2px}
+.methods{display:flex;gap:16px;margin-top:32px}
+.methods div{flex:1;text-align:center;border:3px solid #dbe6ea;border-radius:26px;padding:22px 0;font:800 34px/1 Fig;color:#3c505d}
+.methods .on{border-color:var(--ink);background:var(--ink);color:#fff}
+.paid{position:absolute;right:70px;top:1040px;transform:rotate(-10deg);border:8px solid #22b36b;color:#22b36b;border-radius:30px;padding:16px 34px;font:800 78px/1 Bri;letter-spacing:2px;opacity:0;background:rgba(255,255,255,.85)}
+
+/* ---------- cena 8: final ---------- */
+.ticket{position:absolute;left:90px;right:90px;top:820px;height:300px;background:#fff;border-radius:40px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.55);opacity:0}
+.ticket::before,.ticket::after{content:'';position:absolute;left:54%;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:#0b6f82}
+.ticket::before{top:-28px}.ticket::after{bottom:-28px}
+.ticket .l{padding-left:56px;border-right:4px dashed #d4e0e4;height:62%;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ticket .l small{font:800 30px/1 Fig;letter-spacing:2px;color:#5d717c}
+.ticket .l b{font:800 64px/1 Bri;letter-spacing:-1.5px}
+.ticket .r{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ticket .r small{font:700 30px/1 Fig;color:#5d717c}
+.ticket .r b{font:800 104px/0.9 Bri;letter-spacing:-3px;color:var(--deep)}
+.ticket .r em{font-style:normal;font:600 26px/1 Fig;color:#5d717c}
+.cta{position:absolute;left:50%;top:1200px;transform:translateX(-50%);display:flex;align-items:center;gap:28px;background:#fff;border-radius:999px;padding:24px 26px 24px 56px;font:800 60px/1 Bri;letter-spacing:-1px;color:var(--ink);box-shadow:0 30px 60px -24px rgba(0,0,0,.55);opacity:0;white-space:nowrap}
+.cta i{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--sun);color:var(--ink)}
+.site{position:absolute;left:0;right:0;top:1380px;text-align:center;font:700 44px/1.3 Fig;color:#fff;opacity:0}
+.site small{display:block;font:600 32px/1.4 Fig;color:rgba(255,255,255,.75)}
+.star{position:absolute;width:44px;height:44px;opacity:0}
+</style></head>
+<body><div id="stage">
+
+<!-- ================= CENA 1: carro sujo ================= -->
+<div class="scene" id="s1">
+  <div id="s1cam" class="abs" style="inset:0;transform-origin:50% 62%">
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+      <defs>
+        <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ea"/><stop offset=".55" stop-color="#d8eef6"/><stop offset="1" stop-color="#8d969b"/></linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a33"/><stop offset="1" stop-color="#0c151a"/></linearGradient>
+        <linearGradient id="bodyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6478"/><stop offset=".5" stop-color="#2d4b5c"/><stop offset="1" stop-color="#1d3340"/></linearGradient>
+        <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5f52"/><stop offset="1" stop-color="#a31d18"/></linearGradient>
+        <filter id="dust" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".006 .018" numOctaves="3" seed="7" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 .76  0 0 0 0 .68  0 0 0 0 .54  .9 0 0 0 .22" result="a"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="2" result="g"/>
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 .58  0 0 0 0 .50  0 0 0 0 .38  2.0 0 0 0 -1.15" result="gr"/>
+          <feMerge><feMergeNode in="a"/><feMergeNode in="gr"/></feMerge>
+        </filter>
+        <filter id="finger" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="t"/>
+          <feDisplacementMap in="SourceGraphic" in2="t" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+          <feGaussianBlur in="d" stdDeviation="1.6"/>
+        </filter>
+        <clipPath id="carclip"><path d="M150 1010 L930 1010 C985 1010 1015 1045 1015 1100 L1015 1330 C1015 1372 990 1395 945 1395 L135 1395 C90 1395 65 1372 65 1330 L65 1100 C65 1045 95 1010 150 1010 Z M265 700 L815 700 L905 1015 L175 1015 Z"/></clipPath>
+        <mask id="writemask" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+          <rect width="1080" height="1920" fill="#fff"/>
+          <g id="letters" filter="url(#finger)" fill="#000" font-family="Bri" font-weight="800" font-size="100" letter-spacing="6"></g>
+        </mask>
+      </defs>
+      <rect width="1080" height="1920" fill="url(#sky1)"/>
+      <!-- chão -->
+      <rect y="1390" width="1080" height="530" fill="#5d6870"/>
+      <rect y="1390" width="1080" height="16" fill="#4a545b"/>
+      <!-- carro (traseira) -->
+      <ellipse cx="540" cy="1470" rx="520" ry="40" fill="#000" opacity=".35"/>
+      <rect x="95" y="1330" width="170" height="150" rx="34" fill="#151c20"/>
+      <rect x="815" y="1330" width="170" height="150" rx="34" fill="#151c20"/>
+      <path d="M240 680 L840 680 L930 1020 L150 1020 Z" fill="url(#bodyR)"/>
+      <path d="M265 700 L815 700 L905 1015 L175 1015 Z" fill="url(#glass)"/>
+      <path d="M300 715 L520 715 L430 1000 L210 1000 Z" fill="#fff" opacity=".06"/>
+      <path d="M150 1010 L930 1010 C985 1010 1015 1045 1015 1100 L1015 1330 C1015 1372 990 1395 945 1395 L135 1395 C90 1395 65 1372 65 1330 L65 1100 C65 1045 95 1010 150 1010 Z" fill="url(#bodyR)"/>
+      <rect x="80" y="1060" width="250" height="90" rx="26" fill="url(#tail)"/>
+      <rect x="750" y="1060" width="250" height="90" rx="26" fill="url(#tail)"/>
+      <rect x="65" y="1265" width="950" height="130" rx="40" fill="#1e3442"/>
+      <!-- placa -->
+      <g transform="translate(395 1150)">
+        <rect width="290" height="96" rx="12" fill="#f4f6f7" stroke="#1b2a33" stroke-width="5"/>
+        <rect x="2.5" y="2.5" width="285" height="22" rx="9" fill="#1d4fb8"/>
+        <text x="145" y="19" text-anchor="middle" font-family="Fig" font-weight="800" font-size="14" fill="#fff" letter-spacing="3">BRASIL</text>
+        <text x="145" y="80" text-anchor="middle" font-family="Bri" font-weight="800" font-size="50" fill="#14232b" letter-spacing="4">MOVACAR</text>
+      </g>
+      <!-- poeira (com o "LAVE-ME" escrito com o dedo) -->
+      <g clip-path="url(#carclip)" mask="url(#writemask)" id="dustlayer">
+        <rect x="0" y="650" width="1080" height="800" filter="url(#dust)"/>
+        <rect x="0" y="650" width="1080" height="800" fill="#c2ab83" opacity=".18"/>
+      </g>
+    </svg>
+  </div>
+  <div class="title"><span>Carro</span> <span class="y">sujo</span><br><span>de novo?</span></div>
+</div>
+
+<!-- ================= CENA 2: fila no lava-jato ================= -->
+<div class="scene" id="s2">
+  <svg id="s2sky" class="abs" width="1080" height="1920" style="left:0;top:0">
+    <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop id="sky2a" offset="0" stop-color="#7cc6ea"/><stop id="sky2b" offset="1" stop-color="#e7f5fb"/></linearGradient></defs>
+    <rect width="1080" height="1920" fill="url(#sky2)"/>
+  </svg>
+  <div id="warm" class="abs" style="inset:0;background:linear-gradient(180deg,#ffb36b,#ffe2b8 70%);opacity:0;mix-blend-mode:soft-light"></div>
+  <div id="sun" class="abs" style="left:120px;top:520px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0%,#ffd76a 55%,rgba(255,215,106,0) 72%)"></div>
+  <div id="s2cam" class="abs" style="left:0;top:0;width:1080px;height:1920px;transform-origin:240px 1120px">
+    <svg width="1080" height="1920" viewBox="0 0 1080 1920" id="street"></svg>
+  </div>
+  <div class="clock" id="clock">
+    <div class="face"><div class="hand hh" id="hh"></div><div class="hand mh" id="mh"></div><div class="pin"></div></div>
+    <div class="dig"><b id="digital">09:00</b><em id="waited">2h40 na fila</em></div>
+  </div>
+</div>
+
+<!-- ================= CENA 3: marca ================= -->
+<div class="scene" id="s3">
+  <div class="brandbg"></div><div class="rays" id="rays3"></div>
+  <div id="bubs3"></div>
+  <div class="pill-logo" id="pill3" style="top:690px;width:700px;height:230px;margin-left:-350px"><svg id="logo3" width="560" height="83" viewBox="0 12.75 280.61 41.5"></svg></div>
+  <div class="tag" style="top:1010px" id="tag3">A lavagem que<br><span class="y">vai até você</span></div>
+</div>
+
+<!-- ================= CENA 4: app ================= -->
+<div class="scene" id="s4">
+  <div class="brandbg"></div>
+  <div id="bubs4"></div>
+  <div class="badge-top" id="badge"><i><svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Agendado em 1 minuto</div>
+  <div class="phone" id="phone" style="top:250px">
+    <div class="scr" id="scr">
+      <img id="imA" src="shots/a-carro.png"><img id="imB" src="shots/b-local.png"><img id="imC" src="shots/c-horario.png"><img id="imD" src="shots/d2-revisao-preenchida.png"><img id="imE" class="full" src="shots/e-agendado.png">
+      <div class="sbar"><span>9:41</span><span class="ic">
+        <svg width="34" height="22" viewBox="0 0 34 22"><rect x="0" y="14" width="6" height="8" rx="1.5" fill="#0B1B24"/><rect x="9" y="10" width="6" height="12" rx="1.5" fill="#0B1B24"/><rect x="18" y="5" width="6" height="17" rx="1.5" fill="#0B1B24"/><rect x="27" y="0" width="6" height="22" rx="1.5" fill="#0B1B24"/></svg>
+        <svg width="32" height="23" viewBox="0 0 32 23"><path d="M16 22.5l5-5.6a7.4 7.4 0 0 0-10 0z" fill="#0B1B24"/><path d="M5.6 11.6a14.8 14.8 0 0 1 20.8 0l-2.9 3.2a10.6 10.6 0 0 0-15 0z" fill="#0B1B24"/><path d="M0 5.8a22.6 22.6 0 0 1 32 0l-2.9 3.2a18.4 18.4 0 0 0-26.2 0z" fill="#0B1B24"/></svg>
+        <svg width="50" height="24" viewBox="0 0 50 24"><rect x="1" y="1" width="42" height="22" rx="7" fill="none" stroke="#0B1B24" stroke-opacity=".4" stroke-width="2"/><rect x="4" y="4" width="33" height="16" rx="4.5" fill="#0B1B24"/><path d="M46 8v8a4 4 0 0 0 0-8z" fill="#0B1B24" fill-opacity=".45"/></svg>
+      </span></div>
+      <div class="home"></div>
+      <div class="tap" id="tap1"></div><div class="tap" id="tap2"></div><div class="tap" id="tap3"></div><div class="tap" id="tap4"></div>
+    </div>
+    <div class="island"></div>
+  </div>
+  <div class="chip" id="c4a" style="right:40px;top:520px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6l8.8 8.8a2 2 0 0 1 0 2.8l-7.2 7.2a2 2 0 0 1-2.8 0L2.6 12.6A2 2 0 0 1 2 11.2V4a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></i>Preço na hora</div>
+  <div class="chip sun" id="c4b" style="left:40px;top:760px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></i>Casa, prédio ou empresa</div>
+  <div class="chip green" id="c4c" style="right:40px;top:640px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Sem ligar. Sem fila.</div>
+  <div class="chip dark" id="c4d" style="left:40px;top:1000px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="14" rx="3"/><path d="M16 13h2M2.5 10h19M6 6V4.5A1.5 1.5 0 0 1 7.5 3H17"/></svg></i>Paga só no final</div>
+</div>
+
+<!-- ================= CENA 5: equipe a caminho ================= -->
+<div class="scene" id="s5">
+  <svg width="1080" height="1920" viewBox="0 0 1080 1920" id="map" class="abs"></svg>
+  <div class="pinlabel" id="lbBase"><b>Base Movacar</b><small>São João Batista</small></div>
+  <div class="pinlabel" id="lbHome"><b>Sua casa</b><small>ou onde o carro estiver</small></div>
+  <div class="mcard" id="mcard">
+    <div class="ic"><svg viewBox="0 0 600 240" width="80" height="32" id="vanico"></svg></div>
+    <b>Equipe Movacar</b>
+    <span class="st" id="mst">A caminho</span>
+    <small>Lavagem Completa · chega às 09:00</small>
+    <div class="bar"><span id="mbar"></span></div>
+  </div>
+</div>
+
+<!-- ================= CENA 6: lavagem profissional ================= -->
+<div class="scene" id="s6">
+  <div class="lightbar" style="left:140px"></div><div class="lightbar" style="left:930px"></div>
+  <div class="floor"></div>
+  <div id="carwrap" class="abs" style="left:90px;top:900px;width:900px;height:360px"><svg viewBox="0 0 600 250" width="900" height="375" id="bigcar"></svg></div>
+  <div id="foamwrap" class="abs" style="left:0;top:0;width:1080px;height:1920px"></div>
+  <div id="drops" class="abs" style="left:0;top:0;width:1080px;height:1920px"></div>
+  <div id="sparks" class="abs" style="left:0;top:0;width:1080px;height:1920px"></div>
+  <div class="chip" id="c6a" style="left:70px;top:330px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5s7 7.3 7 12a7 7 0 0 1-14 0c0-4.7 7-12 7-12Z"/></svg></i>Produtos Vonixx</div>
+  <div class="chip sun" id="c6b" style="right:70px;top:470px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></i>Checklist de 10 etapas</div>
+  <div class="chip green" id="c6c" style="left:110px;top:610px"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Fotos de antes e depois</div>
+</div>
+
+<!-- ================= CENA 7: paga no final ================= -->
+<div class="scene" id="s7">
+  <div class="paycard" id="paycard">
+    <h3><i><svg width="46" height="46" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Lavagem concluída</h3>
+    <p class="sub">Confira o carro. Gostou? Agora sim você paga.</p>
+    <div class="steps10" id="steps10"></div>
+    <div class="payrow"><span>Total</span><b>R$ 50,00</b></div>
+    <div class="methods"><div class="on">Pix</div><div>Cartão</div><div>Dinheiro</div></div>
+  </div>
+  <div class="paid" id="paid">PAGO ✓</div>
+</div>
+
+<!-- ================= CENA 8: final ================= -->
+<div class="scene" id="s8">
+  <div class="brandbg"></div><div class="rays" id="rays8"></div>
+  <div id="bubs8"></div>
+  <div class="pill-logo" id="pill8" style="top:250px;width:560px;height:180px;margin-left:-280px"><svg id="logo8" width="440" height="65" viewBox="0 12.75 280.61 41.5"></svg></div>
+  <div class="tag" style="top:500px;font-size:96px;letter-spacing:-3px" id="tag8">Lavagem completa<br><span class="y">onde você estiver</span></div>
+  <div class="ticket" id="ticket">
+    <div class="l"><small>PRIMEIRA LAVAGEM</small><b>em novembro</b></div>
+    <div class="r"><small>a partir de</small><b>R$ 50</b><em>+ deslocamento acima de 4 km</em></div>
+  </div>
+  <div class="cta" id="cta">Saiba mais<i><svg width="48" height="48" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+  <div class="site" id="site">movacar.com.br<small>@movacarbrasil · BH e região</small></div>
+  <div class="tap" id="tap8" style="z-index:60"></div>
+</div>
+
+<div class="caps" id="caps"></div>
+</div>
+
+<script>
+const BODY = 'M30 178 C30 158 40 146 62 142 L140 132 C168 104 200 82 250 74 L356 70 C398 70 432 86 458 112 L506 134 C546 140 568 152 570 172 L570 186 C570 194 564 198 556 198 L44 198 C36 198 30 192 30 184 Z'
+function CARSIDE(color, dirty, big, dust = .95) {
+  const id = big ? 'cardust' : ''
+  const cid = 'cb' + (id || Math.random().toString(36).slice(2, 7))
+  const wheel = (cx) => `<circle cx="${cx}" cy="196" r="52" fill="rgba(0,0,0,.28)"/><circle cx="${cx}" cy="196" r="42" fill="#182126"/><circle cx="${cx}" cy="196" r="27" fill="#c9d2d7"/><circle cx="${cx}" cy="196" r="27" fill="none" stroke="#8a979e" stroke-width="3" stroke-dasharray="6 7"/><circle cx="${cx}" cy="196" r="9" fill="#5d6a71"/>`
+  return `<ellipse cx="300" cy="236" rx="285" ry="12" fill="#000" opacity=".28"/>
+  <path d="${BODY}" fill="${color}"/>
+  <path d="M60 150 C200 146 420 146 560 150 L560 160 C420 156 200 156 60 160Z" fill="#fff" opacity=".14"/>
+  <path d="M178 128 C200 104 226 92 258 88 L326 86 L326 128 Z" fill="#1d2b33"/>
+  <path d="M342 86 L362 86 C392 88 416 100 438 126 L342 128 Z" fill="#1d2b33"/>
+  <path d="M200 120 C214 104 230 96 250 93 L262 93 L232 124Z" fill="#fff" opacity=".12"/>
+  <path d="M332 130 L332 194 M178 132 L180 194" stroke="rgba(0,0,0,.2)" stroke-width="3" fill="none"/>
+  <rect x="290" y="146" width="30" height="7" rx="3.5" fill="rgba(0,0,0,.28)"/><rect x="440" y="146" width="30" height="7" rx="3.5" fill="rgba(0,0,0,.28)"/>
+  <path d="M546 142 C560 146 566 154 569 166 L538 160 Z" fill="#fff6c8"/>
+  <rect x="30" y="148" width="16" height="24" rx="5" fill="#e0453b"/>
+  <rect x="30" y="176" width="540" height="20" rx="8" fill="rgba(0,0,0,.18)"/>
+  ${dirty ? `<g ${id ? `id="${id}"` : ''}><clipPath id="${cid}"><path d="${BODY}"/></clipPath><g clip-path="url(#${cid})"><rect x="20" y="60" width="560" height="150" filter="url(#dust)" opacity="${dust}"/><rect x="20" y="60" width="560" height="150" fill="#b49a6e" opacity="${(dust * .26).toFixed(2)}"/></g></g>` : ''}
+  ${big ? `<defs><linearGradient id="glossg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cbg"><path d="${BODY}"/></clipPath></defs><g clip-path="url(#cbg)"><g transform="skewX(-22)"><rect id="gloss" x="-120" y="40" width="120" height="200" fill="url(#glossg)"/></g></g>` : ''}
+  ${wheel(148)}${wheel(462)}`
+}
+const VANPATH = CARSIDE('#1958d6')
+
+const BR = {"M":"M11 50V27.5a10.5 10.5 0 0 1 21 0a10.5 10.5 0 0 1 21 0V50","D":"M32 35c0 0 7.5 7.8 7.5 11.7a7.5 7.5 0 0 1-15 0C24.5 42.8 32 35 32 35Z","W":{"path":"M63.666259765625 0.0V-338.933837890625V-526.93359375H186.134033203125L187.067626953125 -371.067138671875H206.667724609375Q220.60107421875 -428.200439453125 243.534423828125 -465.900390625Q266.4677734375 -503.600341796875 299.401123046875 -522.2003173828125Q332.33447265625 -540.80029296875 376.134521484375 -540.80029296875Q422.4677734375 -540.80029296875 453.10107421875 -520.833740234375Q483.734375 -500.8671875 501.5010986328125 -463.167236328125Q519.267822265625 -425.46728515625 524.734619140625 -371.333740234375H541.601318359375Q557.134765625 -430.00048828125 582.7681884765625 -467.6671142578125Q608.401611328125 -505.333740234375 644.268310546875 -523.0670166015625Q680.135009765625 -540.80029296875 722.268310546875 -540.80029296875Q766.735107421875 -540.80029296875 799.90185546875 -523.43359375Q833.068603515625 -506.06689453125 855.4019775390625 -471.900146484375Q877.7353515625 -437.7333984375 888.668701171875 -386.7666015625Q899.60205078125 -335.7998046875 899.60205078125 -268.599609375V0.0H744.6669921875V-249.466064453125Q744.6669921875 -303.06591796875 735.9337158203125 -338.4658203125Q727.200439453125 -373.86572265625 708.8338623046875 -391.565673828125Q690.46728515625 -409.265625 662.0673828125 -409.265625Q629.467529296875 -409.265625 606.301025390625 -387.8323974609375Q583.134521484375 -366.399169921875 570.468017578125 -328.099365234375Q557.801513671875 -289.799560546875 557.268310546875 -241.733154296875V0.0H406.066650390625V-245.799560546875Q406.066650390625 -301.53271484375 396.433349609375 -337.132568359375Q386.800048828125 -372.732421875 367.966796875 -390.9990234375Q349.133544921875 -409.265625 320.600341796875 -409.265625Q287.800537109375 -409.265625 265.0673828125 -387.665771484375Q242.334228515625 -366.06591796875 230.2677001953125 -327.6328125Q218.201171875 -289.19970703125 217.66796875 -241.333251953125V0.0ZM1210.60009765625 13.86669921875Q1131.2666015625 13.86669921875 1070.2664794921875 -17.2666015625Q1009.266357421875 -48.39990234375 974.599609375 -110.2999267578125Q939.932861328125 -172.199951171875 939.932861328125 -264.60009765625Q939.932861328125 -357.33349609375 974.7662353515625 -418.633544921875Q1009.599609375 -479.93359375 1071.0330810546875 -510.366943359375Q1132.466552734375 -540.80029296875 1211.400146484375 -540.80029296875Q1290.467041015625 -540.80029296875 1351.933837890625 -509.7669677734375Q1413.400634765625 -478.733642578125 1448.20068359375 -417.30029296875Q1483.000732421875 -355.866943359375 1483.000732421875 -263.266845703125Q1483.000732421875 -168.86669921875 1447.333984375 -107.066650390625Q1411.667236328125 -45.2666015625 1349.76708984375 -15.699951171875Q1287.866943359375 13.86669921875 1210.60009765625 13.86669921875ZM1215.466796875 -98.934326171875Q1252.66650390625 -98.934326171875 1277.6995849609375 -116.100830078125Q1302.732666015625 -133.267333984375 1315.399169921875 -168.200439453125Q1328.065673828125 -203.133544921875 1328.065673828125 -254.0Q1328.065673828125 -307.7998046875 1314.4324951171875 -345.099609375Q1300.79931640625 -382.3994140625 1274.23291015625 -402.3992919921875Q1247.66650390625 -422.399169921875 1206.60009765625 -422.399169921875Q1171.400390625 -422.399169921875 1145.8673095703125 -405.3326416015625Q1120.334228515625 -388.26611328125 1107.6343994140625 -353.4329833984375Q1094.9345703125 -318.599853515625 1094.9345703125 -266.60009765625Q1094.9345703125 -183.400390625 1126.767578125 -141.1673583984375Q1158.6005859375 -98.934326171875 1215.466796875 -98.934326171875ZM1650.26611328125 0.0 1476.133056640625 -525.93359375H1647.3349609375L1751.333984375 -121.06787109375H1768.0673828125L1873.866455078125 -525.93359375H2037.73486328125L1862.66845703125 0.0ZM2184.266357421875 13.86669921875Q2140.399658203125 13.86669921875 2106.399658203125 -3.5Q2072.399658203125 -20.86669921875 2053.3330078125 -54.300048828125Q2034.266357421875 -87.7333984375 2034.266357421875 -135.86669921875Q2034.266357421875 -180.06689453125 2051.3331298828125 -209.43359375Q2068.39990234375 -238.80029296875 2101.4000244140625 -256.5335693359375Q2134.400146484375 -274.266845703125 2181.2335205078125 -285.966796875Q2228.06689453125 -297.666748046875 2288.533447265625 -306.60009765625Q2318.2666015625 -311.60009765625 2338.1331787109375 -316.166748046875Q2357.999755859375 -320.7333984375 2368.0997314453125 -330.86669921875Q2378.19970703125 -341.0 2378.19970703125 -360.466552734375Q2378.19970703125 -386.666259765625 2359.4332275390625 -405.4993896484375Q2340.666748046875 -424.33251953125 2299.067138671875 -424.33251953125Q2270.933837890625 -424.33251953125 2247.7340087890625 -414.33251953125Q2224.5341796875 -404.33251953125 2207.9010009765625 -384.865966796875Q2191.267822265625 -365.3994140625 2183.401123046875 -336.93310546875L2047.266357421875 -377.533447265625Q2059.66650390625 -418.93359375 2082.6666259765625 -449.7003173828125Q2105.666748046875 -480.467041015625 2138.2335205078125 -501.0003662109375Q2170.80029296875 -521.53369140625 2212.967041015625 -531.1669921875Q2255.1337890625 -540.80029296875 2302.933837890625 -540.80029296875Q2381.5341796875 -540.80029296875 2431.301025390625 -515.6668701171875Q2481.06787109375 -490.533447265625 2505.2679443359375 -437.833251953125Q2529.468017578125 -385.133056640625 2529.468017578125 -302.3994140625V-218.06689453125Q2529.468017578125 -182.533447265625 2530.968017578125 -146.033447265625Q2532.468017578125 -109.533447265625 2535.0013427734375 -73.0001220703125Q2537.53466796875 -36.466796875 2541.468017578125 0.0H2405.2666015625Q2401.333251953125 -23.866455078125 2397.4998779296875 -56.3331298828125Q2393.66650390625 -88.7998046875 2391.733154296875 -122.66650390625H2373.399658203125Q2359.3330078125 -84.733154296875 2332.96630859375 -53.1331787109375Q2306.599609375 -21.533203125 2269.1329345703125 -3.833251953125Q2231.666259765625 13.86669921875 2184.266357421875 13.86669921875ZM2252.66748046875 -96.067626953125Q2271.000732421875 -96.067626953125 2289.9339599609375 -102.63427734375Q2308.8671875 -109.200927734375 2326.4337158203125 -121.1341552734375Q2344.000244140625 -133.0673828125 2358.60009765625 -150.9005126953125Q2373.199951171875 -168.733642578125 2381.06640625 -190.199951171875L2379.19970703125 -271.332763671875L2401.799560546875 -266.332763671875Q2383.066162109375 -253.932861328125 2359.6995849609375 -246.799560546875Q2336.3330078125 -239.666259765625 2311.9998779296875 -235.599609375Q2287.666748046875 -231.532958984375 2264.2003173828125 -226.899658203125Q2240.73388671875 -222.266357421875 2222.3341064453125 -214.93310546875Q2203.934326171875 -207.599853515625 2193.33447265625 -194.9000244140625Q2182.734619140625 -182.2001953125 2182.734619140625 -160.00048828125Q2182.734619140625 -130.80078125 2202.267822265625 -113.4342041015625Q2221.801025390625 -96.067626953125 2252.66748046875 -96.067626953125ZM2847.93359375 13.86669921875Q2779.93359375 13.86669921875 2728.400146484375 -5.39990234375Q2676.86669921875 -24.66650390625 2642.466552734375 -60.3331298828125Q2608.06640625 -95.999755859375 2590.032958984375 -145.7998046875Q2571.99951171875 -195.599853515625 2571.99951171875 -256.60009765625Q2571.99951171875 -319.93359375 2590.166259765625 -371.733642578125Q2608.3330078125 -423.53369140625 2642.8331298828125 -461.5670166015625Q2677.333251953125 -499.600341796875 2727.800048828125 -520.2003173828125Q2778.266845703125 -540.80029296875 2843.866943359375 -540.80029296875Q2909.1337890625 -540.80029296875 2956.8338623046875 -519.866943359375Q3004.533935546875 -498.93359375 3034.833984375 -461.0335693359375Q3065.134033203125 -423.133544921875 3075.80078125 -373.06689453125L2932.999267578125 -325.599609375Q2930.06591796875 -358.06640625 2916.9659423828125 -379.5662841796875Q2903.865966796875 -401.066162109375 2882.5994873046875 -411.2659912109375Q2861.3330078125 -421.4658203125 2835.60009765625 -421.4658203125Q2809.26708984375 -421.4658203125 2789.3673095703125 -410.9659423828125Q2769.467529296875 -400.466064453125 2755.934326171875 -379.799560546875Q2742.401123046875 -359.133056640625 2735.1678466796875 -329.8665771484375Q2727.9345703125 -300.60009765625 2727.9345703125 -263.06689453125Q2727.9345703125 -209.6669921875 2741.7344970703125 -173.4005126953125Q2755.534423828125 -137.134033203125 2782.8675537109375 -118.5008544921875Q2810.20068359375 -99.86767578125 2849.80029296875 -99.86767578125Q2889.06689453125 -99.86767578125 2911.800048828125 -115.734375Q2934.533203125 -131.60107421875 2945.2330322265625 -155.36767578125Q2955.932861328125 -179.13427734375 2958.26611328125 -203.46728515625L3092.5341796875 -173.733642578125Q3088.200927734375 -136.1337890625 3072.4010009765625 -101.76708984375Q3056.60107421875 -67.400390625 3026.734375 -41.366943359375Q2996.86767578125 -15.33349609375 2953.0675048828125 -0.7333984375Q2909.267333984375 13.86669921875 2847.93359375 13.86669921875ZM3244.266357421875 13.86669921875Q3200.399658203125 13.86669921875 3166.399658203125 -3.5Q3132.399658203125 -20.86669921875 3113.3330078125 -54.300048828125Q3094.266357421875 -87.7333984375 3094.266357421875 -135.86669921875Q3094.266357421875 -180.06689453125 3111.3331298828125 -209.43359375Q3128.39990234375 -238.80029296875 3161.4000244140625 -256.5335693359375Q3194.400146484375 -274.266845703125 3241.2335205078125 -285.966796875Q3288.06689453125 -297.666748046875 3348.533447265625 -306.60009765625Q3378.2666015625 -311.60009765625 3398.1331787109375 -316.166748046875Q3417.999755859375 -320.7333984375 3428.0997314453125 -330.86669921875Q3438.19970703125 -341.0 3438.19970703125 -360.466552734375Q3438.19970703125 -386.666259765625 3419.4332275390625 -405.4993896484375Q3400.666748046875 -424.33251953125 3359.067138671875 -424.33251953125Q3330.933837890625 -424.33251953125 3307.7340087890625 -414.33251953125Q3284.5341796875 -404.33251953125 3267.9010009765625 -384.865966796875Q3251.267822265625 -365.3994140625 3243.401123046875 -336.93310546875L3107.266357421875 -377.533447265625Q3119.66650390625 -418.93359375 3142.6666259765625 -449.7003173828125Q3165.666748046875 -480.467041015625 3198.2335205078125 -501.0003662109375Q3230.80029296875 -521.53369140625 3272.967041015625 -531.1669921875Q3315.1337890625 -540.80029296875 3362.933837890625 -540.80029296875Q3441.5341796875 -540.80029296875 3491.301025390625 -515.6668701171875Q3541.06787109375 -490.533447265625 3565.2679443359375 -437.833251953125Q3589.468017578125 -385.133056640625 3589.468017578125 -302.3994140625V-218.06689453125Q3589.468017578125 -182.533447265625 3590.968017578125 -146.033447265625Q3592.468017578125 -109.533447265625 3595.0013427734375 -73.0001220703125Q3597.53466796875 -36.466796875 3601.468017578125 0.0H3465.2666015625Q3461.333251953125 -23.866455078125 3457.4998779296875 -56.3331298828125Q3453.66650390625 -88.7998046875 3451.733154296875 -122.66650390625H3433.399658203125Q3419.3330078125 -84.733154296875 3392.96630859375 -53.1331787109375Q3366.599609375 -21.533203125 3329.1329345703125 -3.833251953125Q3291.666259765625 13.86669921875 3244.266357421875 13.86669921875ZM3312.66748046875 -96.067626953125Q3331.000732421875 -96.067626953125 3349.9339599609375 -102.63427734375Q3368.8671875 -109.200927734375 3386.4337158203125 -121.1341552734375Q3404.000244140625 -133.0673828125 3418.60009765625 -150.9005126953125Q3433.199951171875 -168.733642578125 3441.06640625 -190.199951171875L3439.19970703125 -271.332763671875L3461.799560546875 -266.332763671875Q3443.066162109375 -253.932861328125 3419.6995849609375 -246.799560546875Q3396.3330078125 -239.666259765625 3371.9998779296875 -235.599609375Q3347.666748046875 -231.532958984375 3324.2003173828125 -226.899658203125Q3300.73388671875 -222.266357421875 3282.3341064453125 -214.93310546875Q3263.934326171875 -207.599853515625 3253.33447265625 -194.9000244140625Q3242.734619140625 -182.2001953125 3242.734619140625 -160.00048828125Q3242.734619140625 -130.80078125 3262.267822265625 -113.4342041015625Q3281.801025390625 -96.067626953125 3312.66748046875 -96.067626953125ZM3661.666259765625 0.0V-248.4658203125V-526.93359375H3788.80078125L3790.60107421875 -347.80029296875H3810.267822265625Q3817.4677734375 -416.667236328125 3836.9344482421875 -458.3338623046875Q3856.401123046875 -500.00048828125 3892.4345703125 -519.5003662109375Q3928.468017578125 -539.000244140625 3981.668212890625 -539.000244140625Q3989.934814453125 -539.000244140625 4000.2347412109375 -538.4002685546875Q4010.53466796875 -537.80029296875 4023.867919921875 -535.467041015625L4018.001220703125 -371.065185546875Q4002.134521484375 -378.865234375 3983.9677734375 -381.3985595703125Q3965.801025390625 -383.931884765625 3951.86767578125 -383.931884765625Q3912.801025390625 -383.931884765625 3884.3343505859375 -367.93212890625Q3855.86767578125 -351.932373046875 3839.10107421875 -319.732666015625Q3822.33447265625 -287.532958984375 3816.601318359375 -239.93310546875V0.0Z","scale":0.054,"x":62.5,"width":280.61}}
+const $ = (s) => document.querySelector(s)
+const T = [] // todas as animações (WAAPI), pausadas e posicionadas pelo relógio global
+const EASE = { out: 'cubic-bezier(.22,1,.36,1)', inout: 'cubic-bezier(.65,0,.35,1)', back: 'cubic-bezier(.34,1.56,.64,1)', in: 'cubic-bezier(.55,0,1,.45)', lin: 'linear' }
+const SEEN = new WeakSet()
+function A(el, kf, start, dur, ease = 'out') {
+  if (typeof el === 'string') el = $(el)
+  const fill = SEEN.has(el) ? 'forwards' : 'both'; SEEN.add(el)
+  const a = el.animate(kf, { delay: start * 1000, duration: Math.max(1, dur * 1000), fill, easing: EASE[ease] || ease })
+  a.pause(); T.push(a); return a
+}
+// visibilidade de cena: entra e sai (com fade)
+function scene(id, a, b, fin = .25, fout = .25) {
+  A('#' + id, [{ opacity: 0 }, { opacity: 1 }], a, fin, 'lin')
+  if (b != null) { const x = $('#' + id).animate([{ opacity: 1 }, { opacity: 0 }], { delay: b * 1000, duration: fout * 1000, fill: 'forwards', easing: 'linear' }); x.pause(); T.push(x) }
+}
+const DYN = [] // funções chamadas a cada quadro
+const clamp01 = (v) => Math.max(0, Math.min(1, v))
+const prog = (t, a, b) => clamp01((t - a) / (b - a))
+const ease = (p) => 1 - Math.pow(1 - p, 3)
+
+// ---------- logo
+function logoSVG(svg, color = '#0B1B24') {
+  svg.innerHTML = `<g transform="translate(-6.75 0)"><path d="${BR.M}" fill="none" stroke="${color}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${BR.D}" fill="#10B3C8"/></g><path transform="translate(${BR.W.x} 54.25) scale(${BR.W.scale})" d="${BR.W.path}" fill="${color}"/>`
+}
+logoSVG($('#logo3')); logoSVG($('#logo8'))
+$('#bigcar').innerHTML = CARSIDE('#3f6478', true, true)
+$('#vanico').innerHTML = CARSIDE('#1958d6')
+
+// ---------- bolhas de fundo (determinísticas)
+function bubbles(id, n, seed, t0, t1) {
+  let s = seed; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280
+  const box = $('#' + id)
+  for (let k = 0; k < n; k++) {
+    const d = 18 + r() * 70, x = r() * 1080, y = r() * 1920
+    const b = document.createElement('div'); b.className = 'bub'
+    Object.assign(b.style, { width: d + 'px', height: d + 'px', left: x + 'px', top: y + 'px' })
+    box.appendChild(b)
+    A(b, [{ transform: 'translateY(0)' }, { transform: `translateY(${-(120 + r() * 260)}px)` }], t0, t1 - t0, 'lin')
+  }
+}
+bubbles('bubs3', 26, 11, 8.6, 11.8); bubbles('bubs4', 30, 23, 11.2, 23.0); bubbles('bubs8', 30, 37, 33.0, 38.2)
+
+// ---------- legendas
+const CAPS = []
+function cap(lines, a, b, hl = []) {
+  const c = document.createElement('div'); c.className = 'cap'
+  const words = []
+  lines.forEach((ln) => {
+    const d = document.createElement('div'); d.className = 'ln'
+    ln.split(' ').forEach((w, k) => {
+      if (k) d.appendChild(document.createTextNode(' '))
+      const s = document.createElement('span'); s.className = 'w' + (hl.includes(w.replace(/[.,:?!…]/g, '')) ? ' hl' : ''); s.textContent = w
+      d.appendChild(s); words.push(s)
+    })
+    c.appendChild(d)
+  })
+  $('#caps').appendChild(c)
+  A(c, [{ opacity: 0, transform: 'translateY(26px) scale(.94)' }, { opacity: 1, transform: 'none' }], a, .32, 'out')
+  const out = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-14px)' }], { delay: (b - .18) * 1000, duration: 180, fill: 'forwards', easing: 'linear' }); out.pause(); T.push(out)
+  // palavra a palavra, proporcional ao tamanho
+  const tot = words.reduce((n, w) => n + w.textContent.length + 2, 0)
+  let acc = 0; const span = (b - a) * .78
+  words.forEach((w) => {
+    const at = a + .08 + (acc / tot) * span; acc += w.textContent.length + 2
+    A(w, [{ color: '#b7c3c9' }, { color: '#0B1B24' }], at, .12, 'lin')
+    if (w.classList.contains('hl')) A(w, [{ '--hl': 0 }, { '--hl': 1 }], at + .05, .28, 'out')
+  })
+}
+CSS.registerProperty && CSS.registerProperty({ name: '--hl', syntax: '<number>', inherits: false, initialValue: '0' })
+
+// ============== CENA 1 (0 – 3.4)
+scene('s1', 0, 3.25, .01, .3)
+A('#s1cam', [{ transform: 'scale(1.0)' }, { transform: 'scale(1.07)' }], 0, 3.0, 'lin')
+A('#s1cam', [{ transform: 'scale(1.07)', filter: 'blur(0px)' }, { transform: 'scale(1.35)', filter: 'blur(6px)' }], 3.0, .4, 'in')
+document.querySelectorAll('#s1 .title span').forEach((s, k) => A(s, [{ opacity: 0, transform: 'translateY(40px) scale(.9)' }, { opacity: 1, transform: 'none' }], .35 + k * .32, .4, 'back'))
+A('#s1 .title', [{ opacity: 1 }, { opacity: 0 }], 3.0, .25, 'lin')
+// letras do LAVE-ME no vidro
+const LETTERS = () => {
+  const g = $('#letters'); const txt = 'LAVE-ME'; let x = 0
+  const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'text'); tmp.setAttribute('font-family', 'Bri'); tmp.setAttribute('font-weight', '800'); tmp.setAttribute('font-size', '100'); g.appendChild(tmp)
+  const widths = [...txt].map((ch) => { tmp.textContent = ch; return tmp.getComputedTextLength() + 8 })
+  g.removeChild(tmp)
+  const total = widths.reduce((a, b) => a + b, 0); x = 540 - total / 2
+  ;[...txt].forEach((ch, k) => {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    t.setAttribute('x', x); t.setAttribute('y', 885); t.setAttribute('transform', `rotate(${-4 + (k % 3) * 2} ${x + widths[k] / 2} 850)`); t.textContent = ch
+    g.appendChild(t); x += widths[k]
+    A(t, [{ opacity: 0 }, { opacity: 1 }], .5 + k * .19, .22, 'lin')
+  })
+}
+
+// ============== CENA 2 (3.2 – 9.0)
+scene('s2', 3.15, 9.2, .3, .2)
+{
+  // rua, prédios, lava-jato e a fila de carros
+  const s = $('#street'); let h = ''
+  const bld = [[0, 640, 230, '#dfe9ef'], [230, 700, 200, '#cfdde5'], [430, 580, 190, '#e6eef2'], [620, 670, 90, '#d5e2e9']]
+  bld.forEach(([x, y, w, c]) => { h += `<rect x="${x}" y="${y}" width="${w}" height="${1150 - y}" fill="${c}"/>`; for (let yy = y + 40; yy < 1080; yy += 90) for (let xx = x + 30; xx < x + w - 40; xx += 70) h += `<rect x="${xx}" y="${yy}" width="36" height="50" rx="6" fill="#a9c3d0" opacity=".55"/>` })
+  // lava-jato
+  h += `<rect x="690" y="620" width="420" height="530" fill="#f2f4f5"/><rect x="690" y="620" width="420" height="40" fill="#d6453b"/>
+  <rect x="712" y="690" width="350" height="110" rx="18" fill="#ffd34d" stroke="#0b1b24" stroke-width="6"/><text x="887" y="765" text-anchor="middle" font-family="Bri" font-weight="800" font-size="60" fill="#0b1b24">LAVA-JATO</text>
+  <rect x="730" y="850" width="330" height="300" rx="10" fill="#33444d"/><rect x="730" y="850" width="330" height="40" fill="#28363e"/>`
+  for (let k = 0; k < 9; k++) h += `<rect x="${730 + k * 37}" y="850" width="18" height="40" fill="#3d515b"/>`
+  // calçada e rua
+  h += `<rect y="1150" width="1080" height="40" fill="#c9d1d5"/><rect y="1190" width="1080" height="740" fill="#59646b"/>`
+  for (let x = 20; x < 1080; x += 160) h += `<rect x="${x}" y="1640" width="90" height="14" rx="7" fill="#f1f1f1" opacity=".8"/>`
+  s.innerHTML = h
+  // carros (de lado) na fila, de frente para o lava-jato
+  const cols = ['#c9473f', '#e8e8e8', '#2d4b5c', '#f0b429', '#7d8a91', '#3f6478']
+  const xs = [760, 420, 75, -270]
+  xs.forEach((x, k) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    g.setAttribute('transform', `translate(${x} 1062) scale(.55)`)
+    g.innerHTML = CARSIDE(['#7d8a91', '#c9473f', '#3f6478', '#e8e8e8'][k], true, false, k === 2 ? .95 : .8)
+    s.appendChild(g)
+  })
+}
+// câmera: começa no carro sujo (o terceiro da fila) e abre
+A('#s2cam', [{ transform: 'scale(2.6)' }, { transform: 'scale(1)' }], 3.2, 1.2, 'out')
+A('#s2cam', [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }], 4.4, 4.5, 'lin')
+A('#clock', [{ opacity: 0, transform: 'translateY(-30px)' }, { opacity: 1, transform: 'none' }], 3.9, .35, 'back')
+A('#waited', [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], 6.6, .3, 'back')
+A('#sun', [{ transform: 'translate(0,0)' }, { transform: 'translate(760px,-330px)' }], 3.4, 5.4, 'inout')
+DYN.push((t) => {
+  const p = prog(t, 4.1, 8.4); const mins = 9 * 60 + Math.round(p * 160)
+  const hh = Math.floor(mins / 60), mm = mins % 60
+  $('#digital').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+  $('#hh').style.transform = `rotate(${(hh % 12) * 30 + mm * 0.5}deg)`
+  $('#mh').style.transform = `rotate(${mm * 6}deg)`
+  const w = Math.round(p * 160); $('#waited').textContent = `${Math.floor(w / 60)}h${String(w % 60).padStart(2, '0')} na fila`
+  // céu vai esquentando (manhã -> meio do dia)
+  const q = prog(t, 4, 8.8)
+  // manhã azul -> fim de manhã quente, passando pelo lilás (sem ficar cinza no meio)
+  $('#warm').style.opacity = (q * .32).toFixed(3)
+})
+
+// ============== CENA 3 (8.85 – 11.4)
+scene('s3', 8.8, 11.25, .01, .3)
+A('#s3 .brandbg', [{ clipPath: 'circle(0% at 50% 110%)' }, { clipPath: 'circle(150% at 50% 110%)' }], 8.8, .55, 'inout')
+A('#rays3', [{ transform: 'rotate(0deg)', opacity: 0 }, { transform: 'rotate(25deg)', opacity: .8 }], 9.0, 2.6, 'lin')
+A('#pill3', [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 9.15, .55, 'back')
+A('#logo3', [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], 9.45, .55, 'out')
+A('#tag3', [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], 9.9, .45, 'out')
+
+// ============== CENA 4 (11.2 – 23.0): o agendamento no app
+scene('s4', 11.15, 22.85, .3, .2)
+A('#phone', [{ transform: 'translateY(1300px) rotate(6deg)' }, { transform: 'none' }], 11.2, .8, 'out')
+const SCR = [['#imA', 11.2, 14.4], ['#imB', 14.4, 16.5], ['#imC', 16.5, 18.9], ['#imD', 18.9, 20.4], ['#imE', 20.4, 23]]
+SCR.forEach(([id, a, b], k) => {
+  if (k === 0) A(id, [{ opacity: 1 }, { opacity: 1 }], a, .01, 'lin')
+  else A(id, [{ opacity: 0, transform: 'translateX(70px)' }, { opacity: 1, transform: 'none' }], a, .35, 'out')
+})
+// toques na tela (coordenadas da captura 390x844 -> tela do telefone 528x1180)
+const sx = 528 / 390, sy = 528 / 390
+function tap(id, x, y, at) {
+  const el = $(id); el.style.left = x * sx + 'px'; el.style.top = y * sy + 'px'
+  A(el, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)', offset: .35 }, { opacity: 0, transform: 'scale(1.35)' }], at, .6, 'out')
+}
+tap('#tap1', 102, 650, 12.9)     // Hatch pequeno
+tap('#tap2', 298, 802, 15.9)     // Continuar
+tap('#tap3', 73, 438, 18.0)      // 09:00
+tap('#tap4', 298, 802, 19.85)    // Confirmar
+// os prints de b, c e d começam rolados/no topo; um leve "scroll" dá vida
+A('#imB', [{ objectPosition: '50% 0%' }, { objectPosition: '50% 0%' }], 14.4, .1, 'lin')
+const chipIn = (id, a, b) => { A(id, [{ opacity: 0, transform: 'translateY(24px) scale(.85)' }, { opacity: 1, transform: 'none' }], a, .4, 'back'); const x = $(id).animate([{ opacity: 1 }, { opacity: 0 }], { delay: b * 1000, duration: 200, fill: 'forwards' }); x.pause(); T.push(x) }
+chipIn('#c4a', 12.2, 14.3)
+chipIn('#c4b', 14.8, 16.4)
+chipIn('#c4c', 17.0, 18.8)
+chipIn('#c4d', 19.1, 20.35)
+A('#badge', [{ opacity: 0, transform: 'translateX(-50%) translateY(-30px) scale(.8)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], 20.6, .45, 'back')
+// zoom no mapa da tela de agendado, emendando com a próxima cena
+A('#phone', [{ transform: 'none' }, { transform: 'scale(1.06)' }], 20.4, 2.0, 'lin')
+A('#phone', [{ transform: 'scale(1.06)' }, { transform: 'scale(4.2) translateY(150px)' }], 22.45, .45, 'in')
+A('#badge', [{ opacity: 1 }, { opacity: 0 }], 22.4, .2, 'lin')
+
+// ============== CENA 5 (22.8 – 27.0): equipe a caminho
+scene('s5', 22.75, 26.85, .25, .25)
+const ROUTE = 'M250 520 C 330 660, 520 600, 560 760 S 520 960, 680 1000 S 830 1060, 810 1110'
+{
+  const m = $('#map'); let h = `<rect width="1080" height="1920" fill="#eef1ea"/>`
+  h += `<rect x="610" y="300" width="300" height="200" rx="60" fill="#cfe9d3" transform="rotate(-12 760 400)"/><rect x="90" y="980" width="320" height="230" rx="70" fill="#cfe9d3" transform="rotate(10 250 1090)"/><rect x="700" y="1480" width="300" height="180" rx="60" fill="#cfe9d3"/>`
+  h += `<g transform="rotate(-9 540 960)" stroke="#fff" stroke-width="16">`
+  for (let x = -400; x < 1500; x += 120) h += `<path d="M${x} -300V2300"/>`
+  for (let y = -300; y < 2300; y += 110) h += `<path d="M-400 ${y}H1500"/>`
+  h += `</g>`
+  const av = ['M-40 420 C 300 380, 700 520, 1120 470', 'M-40 1420 C 260 1380, 640 1500, 1120 1380', 'M380 -40 C 420 600, 300 1200, 420 1980']
+  av.forEach((d) => { h += `<path d="${d}" fill="none" stroke="#e9c46f" stroke-width="36" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f6d68a" stroke-width="28" stroke-linecap="round"/>` })
+  h += `<path d="${ROUTE}" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/><path id="route" d="${ROUTE}" fill="none" stroke="#1958d6" stroke-width="16" stroke-linecap="round"/>`
+  // pinos
+  h += `<g id="pinBase" transform="translate(250 520)"><circle r="62" fill="#fff"/><rect x="-44" y="-44" width="88" height="88" rx="22" fill="#0B1B24"/><g transform="translate(-30 -32) scale(.95)"><path d="${BR.M}" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${BR.D}" fill="#2bd0e3"/></g></g>`
+  h += `<g id="pinHome" transform="translate(810 1110)"><circle id="homePulse" r="70" fill="#1958d6" opacity=".25"/><circle r="56" fill="#1958d6" stroke="#fff" stroke-width="10"/><path d="M-20 4 L0 -16 L20 4 V22 H-20 Z M-6 22 V8 H6 V22" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" transform="translate(0 -4)"/></g>`
+  h += `<g id="van"><circle r="48" fill="#fff" stroke="#1958d6" stroke-width="7"/><g transform="translate(-30 -18) scale(.1)">${VANPATH}</g></g>`
+  m.innerHTML = h
+}
+{
+  const r = $('#route'); const L = r.getTotalLength(); r.style.strokeDasharray = L; r.style.strokeDashoffset = L
+  A(r, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], 23.0, 1.0, 'inout')
+  DYN.push((t) => {
+    const p = ease(prog(t, 23.6, 26.0)); const pt = r.getPointAtLength(L * p)
+    $('#van').setAttribute('transform', `translate(${pt.x} ${pt.y})`)
+    $('#mbar').style.width = (8 + 92 * p) + '%'
+    const arrived = t >= 26.0
+    const st = $('#mst'); st.textContent = arrived ? 'Chegou! ✓' : 'A caminho'
+    st.style.background = arrived ? '#22b36b' : '#dff3ea'; st.style.color = arrived ? '#fff' : '#127a4d'
+    const pulse = (t * 1.2) % 1; $('#homePulse').setAttribute('r', 60 + pulse * 50); $('#homePulse').setAttribute('opacity', .32 * (1 - pulse))
+  })
+}
+const placeLabel = (id, x, y) => { const el = $(id); el.style.left = x + 'px'; el.style.top = y + 'px' }
+placeLabel('#lbBase', 250, 600); placeLabel('#lbHome', 810, 1185)
+A('#lbBase', [{ opacity: 0, transform: 'translate(-50%,20px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], 23.1, .4, 'back')
+A('#lbHome', [{ opacity: 0, transform: 'translate(-50%,20px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], 23.5, .4, 'back')
+A('#mcard', [{ opacity: 0, transform: 'translateY(80px)' }, { opacity: 1, transform: 'none' }], 23.3, .45, 'out')
+A('#map', [{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], 22.8, 4.0, 'out')
+
+// ============== CENA 6 (26.8 – 30.8): lavagem com produtos profissionais
+scene('s6', 26.75, 30.65, .25, .25)
+A('#carwrap', [{ transform: 'translateX(-1100px)' }, { transform: 'none' }], 26.8, .7, 'out')
+A('#cardust', [{ opacity: 1 }, { opacity: 1 }], 26.8, .1, 'lin')
+{
+  // espuma: bolinhas em cima do carro
+  let s = 5; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280
+  const box = $('#foamwrap')
+  for (let k = 0; k < 120; k++) {
+    const x = 120 + r() * 840, yTop = 930 + Math.max(0, Math.abs(x - 560) - 180) * .35, y = yTop + r() * (1230 - yTop), d = 50 + r() * 90
+    const f = document.createElement('div'); f.className = 'foam'
+    Object.assign(f.style, { left: x - d / 2 + 'px', top: y - d / 2 + 'px', width: d + 'px', height: d + 'px' })
+    box.appendChild(f)
+    const at = 27.35 + (x - 120) / 840 * .7 + r() * .15
+    A(f, [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1)' }], at, .35, 'back')
+    A(f, [{ opacity: 1, transform: 'translateY(0) scale(1)' }, { opacity: 0, transform: `translateY(${120 + r() * 140}px) scale(.6)` }], 28.55 + r() * .45, .55, 'in')
+  }
+  const dr = $('#drops')
+  for (let k = 0; k < 46; k++) {
+    const x = 110 + r() * 860, len = 60 + r() * 90
+    const d = document.createElement('div'); d.className = 'drop'
+    Object.assign(d.style, { left: x + 'px', top: '700px', height: len + 'px' })
+    dr.appendChild(d)
+    const at = 28.4 + r() * .8
+    A(d, [{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, transform: 'translateY(160px)', offset: .3 }, { opacity: 0, transform: 'translateY(620px)' }], at, .55, 'lin')
+  }
+  const sp = $('#sparks'); const pts = [[300, 980], [560, 940], [790, 1010], [440, 1120], [880, 1110], [210, 1080]]
+  pts.forEach(([x, y], k) => {
+    const e = document.createElement('div'); e.className = 'spark'; e.style.left = x + 'px'; e.style.top = y + 'px'
+    e.innerHTML = '<svg viewBox="0 0 40 40" width="70" height="70"><path d="M20 0 C21 13 27 19 40 20 C27 21 21 27 20 40 C19 27 13 21 0 20 C13 19 19 13 20 0Z" fill="#fff"/></svg>'
+    sp.appendChild(e)
+    A(e, [{ opacity: 0, transform: 'scale(.2) rotate(0deg)' }, { opacity: 1, transform: 'scale(1.1) rotate(45deg)', offset: .5 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], 29.35 + k * .12, .7, 'out')
+  })
+}
+A('#cardust', [{ opacity: 1 }, { opacity: 0 }], 28.6, .7, 'lin')
+A('#gloss', [{ transform: 'translateX(0px)' }, { transform: 'translateX(900px)' }], 29.3, .9, 'inout')
+chipIn('#c6a', 27.0, 30.5); chipIn('#c6b', 27.7, 30.5); chipIn('#c6c', 28.4, 30.5)
+
+// ============== CENA 7 (30.6 – 33.2): só paga no final
+scene('s7', 30.55, 33.45, .25, .2)
+{
+  const names = ['Pré-lavagem', 'Shampoo neutro', 'Rodas e pneus', 'Vidros', 'Aspiração', 'Painel e portas']
+  const box = $('#steps10')
+  names.forEach((n, k) => { const d = document.createElement('div'); d.innerHTML = `<i><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>${n}`; box.appendChild(d); A(d, [{ opacity: 0, transform: 'translateX(-20px)' }, { opacity: 1, transform: 'none' }], 31.0 + k * .1, .3, 'out') })
+}
+A('#paycard', [{ opacity: 0, transform: 'translateY(100px) scale(.96)' }, { opacity: 1, transform: 'none' }], 30.6, .5, 'out')
+A('#paid', [{ opacity: 0, transform: 'rotate(-10deg) scale(2.4)' }, { opacity: 1, transform: 'rotate(-10deg) scale(1)' }], 32.25, .3, 'in')
+
+// ============== CENA 8 (33.0 – 38.0): oferta e chamada
+scene('s8', 33.0, null, .01)
+A('#s8 .brandbg', [{ clipPath: 'circle(0% at 50% 110%)' }, { clipPath: 'circle(150% at 50% 110%)' }], 33.0, .55, 'inout')
+A('#rays8', [{ transform: 'rotate(0deg)', opacity: 0 }, { transform: 'rotate(30deg)', opacity: .8 }], 33.2, 4.8, 'lin')
+A('#pill8', [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 33.25, .5, 'back')
+A('#logo8', [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], 33.5, .5, 'out')
+A('#tag8', [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], 33.7, .45, 'out')
+A('#ticket', [{ opacity: 0, transform: 'translateY(60px) scale(.9)' }, { opacity: 1, transform: 'none' }], 34.2, .5, 'back')
+A('#cta', [{ opacity: 0, transform: 'translateX(-50%) translateY(40px) scale(.9)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], 34.9, .45, 'back')
+A('#cta', [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.06)' }, { transform: 'translateX(-50%) scale(1)' }], 36.3, .5, 'inout')
+A('#cta', [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.06)' }, { transform: 'translateX(-50%) scale(1)' }], 37.3, .5, 'inout')
+A('#site', [{ opacity: 0 }, { opacity: 1 }], 35.3, .4, 'lin')
+{ const el = $('#tap8'); el.style.left = '700px'; el.style.top = '1265px'; A(el, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)', offset: .35 }, { opacity: 0, transform: 'scale(1.35)' }], 36.25, .6, 'out') }
+// estrelinhas
+{ let s = 3; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280
+  for (let k = 0; k < 9; k++) { const e = document.createElement('div'); e.className = 'star'; e.style.left = (60 + r() * 960) + 'px'; e.style.top = (200 + r() * 1500) + 'px'
+    e.innerHTML = '<svg viewBox="0 0 40 40" width="44" height="44"><path d="M20 0 C21 13 27 19 40 20 C27 21 21 27 20 40 C19 27 13 21 0 20 C13 19 19 13 20 0Z" fill="#FFD25E"/></svg>'; $('#s8').appendChild(e)
+    A(e, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: .5 }, { opacity: .2, transform: 'scale(.6)' }], 33.6 + r() * 3.5, 1.2, 'inout') } }
+
+// ============== LEGENDAS (casadas com a narração do roteiro)
+cap(['Aí é fila, espera…'], 3.6, 5.5, ['fila'])
+cap(['perde a manhã', 'no lava-jato…'], 5.5, 7.2, ['manhã'])
+cap(['e lá se foi', 'o seu sábado.'], 7.2, 8.85, ['sábado'])
+cap(['Você agenda pelo site', 'em 1 minuto:'], 11.5, 13.3, ['1', 'minuto'])
+cap(['escolhe o carro,'], 13.3, 14.5, ['carro'])
+cap(['diz onde ele está,'], 14.5, 16.5, ['onde'])
+cap(['e o horário que', 'cabe no seu dia.'], 16.5, 18.9, ['horário'])
+cap(['Confere, confirma…'], 18.9, 20.4, ['confirma'])
+cap(['e pronto: agendado.'], 20.4, 22.6, ['agendado'])
+cap(['No horário marcado,', 'a equipe vai até você:'], 22.9, 25.0, ['até', 'você'])
+cap(['em casa, no trabalho', 'ou onde o carro estiver.'], 25.0, 26.9, ['onde'])
+cap(['Lavagem completa,', 'com produtos profissionais,'], 26.9, 28.9, ['profissionais'])
+cap(['em 30 a 40 minutos.'], 28.9, 30.6, ['30', 'a', '40'])
+cap(['E você só paga depois', 'de ver o carro pronto.'], 30.6, 33.0, ['depois'])
+
+// relógio global
+window.seek = (t) => { for (const a of T) a.currentTime = t * 1000; for (const f of DYN) f(t) }
+window.DURATION = 38.0
+window.ready = document.fonts.load('800 100px Bri').then(() => document.fonts.ready).then(() => { LETTERS() }).then(() => Promise.all([...document.images].map((im) => im.decode().catch(() => {})))).then(() => { seek(0); return true })
+// prévia: abra video.html?play no navegador para ver o vídeo rodando (a renderização usa seek quadro a quadro)
+if (location.search.includes('play')) window.ready.then(() => { const t0 = performance.now(); const loop = (now) => { seek(((now - t0) / 1000) % window.DURATION); requestAnimationFrame(loop) }; requestAnimationFrame(loop) })
+</script>
+</body></html>
