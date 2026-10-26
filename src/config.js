@@ -57,6 +57,8 @@ export const DEFAULT_SETTINGS = {
   // como espaço mínimo entre duas lavagens da mesma equipe (ver availableSlots em src/lib/schedule.js).
   slotStep: 90,         // minutos entre horários oferecidos
   bookingStart: '2026-10-20', // primeiro dia que o cliente consegue agendar (AAAA-MM-DD). Vazio = hoje.
+  blocks: {},          // folgas e bloqueios: { 'AAAA-MM-DD': { all: true } | { times: ['08:00'] } } (Configurações › Horários)
+  minAdvanceHours: 24,  // antecedência mínima (em horas) para o cliente agendar pelo site/app. A equipe marca em qualquer horário.
   travelBuffer: 20,     // minutos de deslocamento entre um carro e outro
   safetyMin: 0,         // folga de segurança depois de cada lavagem (só na agenda; não entra nas etapas do cliente)
   // Tempo do serviço por categoria (medido nas primeiras lavagens, 10/10/2026). É o que avança as etapas

@@ -14,6 +14,7 @@ import { Button, Input, Select, Segmented, useToast, spring } from '../../compon
 import { pixKeyError, pixPayload } from '../../lib/pix'
 import PixQR from '../../components/PixQR'
 import PushOptIn from '../../components/PushOptIn'
+import BlocksCard from './BlocksCard'
 import './settings.css'
 
 const SECTIONS = [
@@ -78,7 +79,7 @@ const clean = (d) => ({
 // Em qual seção mora cada campo (para marcar "alterado" no menu)
 const FIELD_SECTION = {
   prices: 'precos', promo: 'precos', durations: 'horarios', dirtyMinutes: 'horarios', safetyMin: 'horarios', feeEnabled: 'area', freeKm: 'area', feePerKm: 'area', maxKm: 'area',
-  openDays: 'horarios', dayHours: 'horarios', lunch: 'horarios', fixedSlots: 'horarios', lastStart: 'horarios', latestEnd: 'horarios', bookingStart: 'horarios', openHour: 'horarios', closeHour: 'horarios', slotStep: 'horarios', travelBuffer: 'horarios', teams: 'horarios',
+  openDays: 'horarios', dayHours: 'horarios', lunch: 'horarios', fixedSlots: 'horarios', lastStart: 'horarios', latestEnd: 'horarios', bookingStart: 'horarios', minAdvanceHours: 'horarios', openHour: 'horarios', closeHour: 'horarios', slotStep: 'horarios', travelBuffer: 'horarios', teams: 'horarios',
   pixKey: 'pagamentos', pixKeyType: 'pagamentos', pixName: 'pagamentos', pixCity: 'pagamentos', cardFees: 'pagamentos', partnerPaysCardFee: 'pagamentos',
   split: 'divisao', partnerCommission: 'divisao', adminPin: 'seguranca',
 }
@@ -222,8 +223,9 @@ export default function SettingsPage() {
 
   const save = () => {
     if (firstError) { toast(firstError); const k = Object.keys(errors).find((x) => errors[x]); jump({ hours: 'horarios', lunch: 'horarios', promo: 'precos', sat: 'horarios', days: 'horarios', split: 'divisao', maxKm: 'area', pix: 'pagamentos', pin: 'seguranca', prices: 'precos' }[k]); return }
-    updateSettings(c)
-    setD(draftOf({ ...st, ...c }))
+    const { blocks, ...rest } = c // folgas e bloqueios salvam na hora, pelo próprio cartão
+    updateSettings(rest)
+    setD(draftOf({ ...st, ...rest }))
     toast('Configurações salvas.')
   }
   const discard = () => { setD(draftOf(st)); toast('Alterações descartadas.') }
@@ -354,6 +356,7 @@ export default function SettingsPage() {
 
           {/* ------------------------------------------------ HORÁRIOS */}
           <Section id="horarios" changed={changedSecs.has('horarios')}>
+            <BlocksCard />
             <div className="panel set-card">
               <Row stack title="Dias de atendimento" help={errors.days || 'Nos dias desligados o cliente não consegue agendar.'}>
                 <div className="day-pick" role="group" aria-label="Dias de atendimento">
@@ -365,6 +368,11 @@ export default function SettingsPage() {
               </Row>
               <Row title="Agenda aberta a partir de" help="Antes desse dia o cliente não consegue agendar pelo site. A equipe continua podendo marcar em qualquer data. Deixe vazio para liberar desde já.">
                 <Input type="date" aria-label="Agenda aberta a partir de" value={d.bookingStart || ''} onChange={(e) => set('bookingStart', e.target.value)} style={{ width: 190 }} />
+              </Row>
+              <Row title="Antecedência mínima" help="Tempo mínimo entre o momento em que o cliente agenda e o horário da lavagem, pelo site e pelo app. A equipe continua podendo marcar em qualquer horário pelo painel.">
+                <Select aria-label="Antecedência mínima" value={d.minAdvanceHours ?? 24} onChange={(e) => set('minAdvanceHours', Number(e.target.value))} style={{ width: 190 }}>
+                  {[0, 2, 4, 6, 12, 24, 36, 48, 72].map((h) => <option key={h} value={h}>{h === 0 ? 'Sem antecedência' : `${h} horas`}</option>)}
+                </Select>
               </Row>
               <Row title="Horário de funcionamento" help={errors.hours || 'Primeiro e último horário do dia. Vale para os dias sem horário próprio.'}>
                 <div className="hours-pick">

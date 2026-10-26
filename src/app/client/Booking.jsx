@@ -5,7 +5,7 @@ import { ChevronLeft, Car, MapPin, CalendarDays, LocateFixed, Check, MessageCirc
 import { BRAND, BASE, SIZES, SERVICE, PAYMENT_METHODS, EXTRAS, WATER, sizeKey } from '../../config'
 import { copyText } from '../../components/CodeChip'
 import { useStore, createBooking, upsertClient, login, addCar, sizeInfo, priceFor, washMinutes, REMOTE, bookOnline, refreshPublic } from '../../lib/store'
-import { availableSlots, nextOpenDays, firstBookableDay, hoursFor } from '../../lib/schedule'
+import { availableSlots, nextOpenDays, firstBookableDay, hoursFor, minAdvanceHours } from '../../lib/schedule'
 import { travelFee, getPosition, lookupCEP, reverseGeocode, useAddressDistance } from '../../lib/geo'
 import { money, money0, km as fmtKm, weekday, fromISODate, dateLong, dateShort, monthName, today, phoneMask, digits, pad, cepMask, PHONE_PLACEHOLDER } from '../../lib/format'
 import { Button, Input, Textarea, Logo, StatusPill, spring, softSpring, useToast } from '../../components/ui'
@@ -252,7 +252,7 @@ export default function Booking() {
       setDone(res.booking)
     } catch (e) {
       toast(e.message)
-      if (e.code === 'HORARIO_OCUPADO') { setTime(''); go(2) }
+      if (e.code === 'HORARIO_OCUPADO' || e.code === 'ANTECEDENCIA' || e.code === 'HORARIO_BLOQUEADO') { setTime(''); go(2) }
       if (e.code === 'PROMO_USADA') setPromoBlocked(true) // o total volta ao preço normal; a pessoa confere e confirma de novo
     } finally { setSending(false) }
   }
@@ -551,7 +551,7 @@ export default function Booking() {
                 <>
                   <div className="bk-head">
                     <h1>Quando fica melhor?</h1>
-                    <p className="bk-sub">{opensOn > today() ? `Atendimentos a partir de ${fromISODate(opensOn).getDate()} de ${monthName(fromISODate(opensOn).getMonth())}. Você já pode garantir o seu horário.` : 'Mostramos só os horários livres.'}</p>
+                    <p className="bk-sub">{s.bookingStart && s.bookingStart > today() ? `Atendimentos a partir de ${fromISODate(opensOn).getDate()} de ${monthName(fromISODate(opensOn).getMonth())}. Você já pode garantir o seu horário.` : minAdvanceHours(s) > 0 ? `Agendamos com pelo menos ${minAdvanceHours(s)} horas de antecedência. Mostramos só os horários livres.` : 'Mostramos só os horários livres.'}</p>
                   </div>
                   <div className="bk-days" role="radiogroup" aria-label="Dia">
                     {days.map((d, k) => {

@@ -544,11 +544,12 @@ export function NewBookingSheet({ open, onClose, preset }) {
             </Select>
           )}
         </div>
-        {time && (warn.clashes.length > 0 || warn.closedDay || warn.offHours) && (
+        {time && (warn.clashes.length > 0 || warn.closedDay || warn.offHours || warn.blocked) && (
           <div className="banner sun" role="status">
             <TriangleAlert aria-hidden="true" />
             <span className="grow">
               {warn.clashes.length > 0 && <>Já tem lavagem às {warn.clashes.map((x) => x.start).join(' e ')} nesse dia, com menos de {minutesLabel(spanOf(mins, s.settings))} de diferença. </>}
+              {warn.blocked && <>Esse horário está bloqueado em Configurações › Folgas e bloqueios{warn.blockNote ? ` (${warn.blockNote})` : ''}. </>}
               {warn.closedDay && <>Esse dia da semana não está aberto para os clientes. </>}
               {warn.offHours && <>Fora do horário de atendimento ({pad(warn.open)}h às {pad(warn.close)}h). </>}
               Dá para agendar mesmo assim.

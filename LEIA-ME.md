@@ -314,3 +314,21 @@ No Financeiro, o bloco **Previsão de caixa** mostra, para o mês ou para o ano:
   (`fixedSlots`, `travelBuffer: 20`). Almoço das 13:10 às 14:00 (`lunch: { start: '13:10', end: '14:00' }`).
   Cabem 5 hatch por dia, terminando por volta de 17:20. Sedã/SUV não pega 11:40 (passaria do almoço); grande porte só
   8:00, 9:50 e 14:00. Editável em Configurações > Horários > "Horários fixos".
+
+## Antecedência mínima de 24 horas (26/10/2026)
+O cliente só consegue agendar pelo site e pelo app com pelo menos **24 horas** de antecedência. Por exemplo, quem agenda às 21h de segunda só vê horários a partir de quarta às 8h, porque terça já não tem horário depois das 21h. Quem agenda às 10h de segunda vê terça a partir das 11:40.
+
+- **Onde mudar:** Configurações › Horários › "Antecedência mínima" (de 0 a 72 horas). O valor fica em `settings.minAdvanceHours`.
+- **No servidor:** o `client_book` recusa com o erro `ANTECEDENCIA` qualquer agendamento abaixo desse limite, contando no horário de Brasília (`supabase/migrations/018_antecedencia_24h.sql`, já aplicada).
+- **Equipe:** pelo painel, continua podendo marcar em qualquer horário.
+
+## Folgas e bloqueios (26/10/2026)
+Em Configurações › Horários, o primeiro cartão é **Folgas e bloqueios**:
+- **Escolher a data:** toque num dos próximos dias ou em "outra data".
+- **O que bloquear:** "Dia inteiro" ou "Só alguns horários" (toque nos horários). Dá para escrever um motivo, que só a equipe vê.
+- **Salvar:** salva na hora, sem precisar do botão Salvar da página. A lista embaixo mostra as datas bloqueadas, e a lixeira libera de novo.
+- **No site e no app do cliente:** um dia inteiro bloqueado some da agenda, e os horários bloqueados não aparecem.
+- **No servidor:** o `client_book` recusa com o erro `HORARIO_BLOQUEADO` (`supabase/migrations/019_folgas_bloqueios.sql`, já aplicada).
+- **No painel da equipe:** ainda dá para marcar num horário bloqueado, para um encaixe combinado. Nesse caso aparece um aviso amarelo.
+- **Lavagem já marcada:** o bloqueio não cancela nada. O cartão avisa quem está marcado para remarcar pela agenda.
+- **Onde fica:** os dados ficam em `settings.blocks`. Datas que já passaram são apagadas sozinhas no próximo bloqueio.

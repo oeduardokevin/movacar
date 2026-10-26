@@ -1,4 +1,4 @@
-import { fromISODate, today, toMin, toHHMM, addDays } from './format'
+import { fromISODate, today, toMin, toHHMM, addDays, toISODate } from './format'
 
 const ACTIVE = (b) => b.status !== 'cancelado'
 const isTeam = (state) => state.session?.role === 'admin'
@@ -9,11 +9,38 @@ const isTeam = (state) => state.session?.role === 'admin'
 // Até quantos dias à frente o cliente pode agendar (o servidor confere o mesmo limite).
 export const BOOK_AHEAD_DAYS = 365
 
-// Primeiro dia que o cliente consegue agendar: hoje ou a data de abertura da agenda (Configurações > Horários).
+// Antecedência mínima para o cliente agendar, em horas (Configurações > Horários > settings.minAdvanceHours).
+// Ex.: com 24 h, quem agenda às 21h de segunda só consegue horários a partir das 21h de terça.
+// O servidor confere a mesma regra no client_book (erro ANTECEDENCIA). A equipe, pelo painel, marca em qualquer horário.
+export const DEFAULT_MIN_ADVANCE_HOURS = 24
+export function minAdvanceHours(settings) {
+  const v = settings?.minAdvanceHours
+  const h = Number(v)
+  return v == null || v === '' || Number.isNaN(h) ? DEFAULT_MIN_ADVANCE_HOURS : Math.max(0, h)
+}
+// Primeiro momento em que o cliente pode marcar: agora + antecedência mínima.
+export const earliestStart = (settings) => new Date(Date.now() + minAdvanceHours(settings) * 3600e3)
+
+// Primeiro dia que o cliente consegue agendar: o mais tarde entre hoje, a data de abertura da agenda
+// (Configurações > Horários) e o dia em que vence a antecedência mínima.
 export function firstBookableDay(state, { team = false } = {}) {
   const t = today()
-  const start = state.settings.bookingStart
-  return !team && start && start > t ? start : t
+  if (team) return t
+  const st = state.settings
+  const start = st.bookingStart || t
+  const e = earliestStart(st)
+  let soon = toISODate(e)
+  // se a antecedência já passou do último horário daquele dia, a agenda do cliente começa no dia seguinte
+  if (e.getHours() * 60 + e.getMinutes() > lastStartMin(st, soon)) soon = addDays(soon, 1)
+  return [t, start, soon].sort().pop()
+}
+
+// Último horário de início possível num dia, em minutos (último horário fixo, settings.lastStart ou o fechamento)
+function lastStartMin(st, dateISO) {
+  const fixed = dayHoursOwn(st, dateISO) ? [] : fixedSlotsOf(st)
+  if (fixed.length) return fixed[fixed.length - 1]
+  const { lastStart } = dayLimits(st, dateISO)
+  return lastStart != null ? lastStart : hoursFor(st, dateISO).close * 60
 }
 export const lastBookableDay = () => addDays(today(), BOOK_AHEAD_DAYS)
 
@@ -52,10 +79,21 @@ export function dayLimits(settings, dateISO) {
 // A lavagem [início, início + minutos) atravessa a pausa para almoço?
 export const hitsLunch = (lunch, start, minutes) => Boolean(lunch && start < lunch.end && start + minutes > lunch.start)
 
-// Dia aberto: num dia da semana em que atendemos e, para o cliente, dentro do período liberado.
+// Folgas e bloqueios da equipe (Configurações › Horários): settings.blocks = { 'AAAA-MM-DD': { all: true, note } | { times: ['08:00', ...], note } }
+// all = o dia inteiro fechado; times = só esses horários fechados. O servidor confere o mesmo (erro HORARIO_BLOQUEADO).
+export function blockOf(settings, dateISO) {
+  const b = settings?.blocks?.[dateISO]
+  if (!b) return null
+  const times = Array.isArray(b.times) ? b.times.filter((x) => /^\d{2}:\d{2}$/.test(x)) : []
+  if (!b.all && !times.length) return null
+  return { all: Boolean(b.all), times, note: b.note || '' }
+}
+
+// Dia aberto: num dia da semana em que atendemos e, para o cliente, dentro do período liberado e sem folga no dia.
 export function dayIsOpen(state, dateISO, { team = false } = {}) {
   if (!state.settings.openDays.includes(fromISODate(dateISO).getDay())) return false
   if (team) return true
+  if (blockOf(state.settings, dateISO)?.all) return false
   return dateISO >= firstBookableDay(state) && dateISO <= lastBookableDay()
 }
 
@@ -67,15 +105,26 @@ export const spanOf = (minutes, st) => Math.max((minutes || 60) + (Number(st.saf
 export function availableSlots(state, dateISO, minutes, ignoreId, opts = {}) {
   const st = state.settings
   if (!dateISO || !dayIsOpen(state, dateISO, opts)) return []
+  const block = blockOf(st, dateISO)
+  if (block?.all) return []
   const { open: openH, close: closeH } = hoursFor(st, dateISO)
   const open = openH * 60
   const close = closeH * 60
   // No modo online só a equipe recebe a agenda inteira; os demais usam os horários ocupados (busy)
   const source = state.remote && !isTeam(state) ? state.busy || [] : state.bookings
   const dayBookings = source.filter((b) => b.date === dateISO && ACTIVE(b) && b.id !== ignoreId)
-  const now = new Date()
-  const isToday = dateISO === today()
-  const minStart = isToday ? now.getHours() * 60 + now.getMinutes() + 90 : 0
+  let minStart = 0
+  if (opts.team) {
+    // painel: no dia de hoje, só horários com pelo menos 1h30 pela frente
+    const now = new Date()
+    if (dateISO === today()) minStart = now.getHours() * 60 + now.getMinutes() + 90
+  } else {
+    // cliente: só horários depois da antecedência mínima (24 h por padrão)
+    const e = earliestStart(st)
+    const eISO = toISODate(e)
+    if (dateISO < eISO) return []
+    if (dateISO === eISO) minStart = e.getHours() * 60 + e.getMinutes()
+  }
   const out = []
   // Com pausa para almoço, os horários recomeçam no fim da pausa (ex.: 8h, 9h30, 11h · 14h, 15h30)
   const lunch = lunchFor(st)
@@ -96,6 +145,7 @@ export function availableSlots(state, dateISO, minutes, ignoreId, opts = {}) {
   }
   for (const start of starts) {
     if (start < minStart) continue
+    if (block && block.times.includes(toHHMM(start))) continue
     const end = start + spanOf(minutes, st)
     const overlapping = dayBookings.filter((b) => {
       const bs = toMin(b.start)
@@ -110,7 +160,7 @@ export function availableSlots(state, dateISO, minutes, ignoreId, opts = {}) {
 // Devolve as lavagens que ficam a menos do intervalo mínimo desse horário e se ele cai fora do expediente.
 export function timeWarnings(state, dateISO, start, minutes, ignoreId) {
   const st = state.settings
-  if (!dateISO || !/^\d{2}:\d{2}$/.test(start || '')) return { clashes: [], closedDay: false, offHours: false }
+  if (!dateISO || !/^\d{2}:\d{2}$/.test(start || '')) return { clashes: [], closedDay: false, offHours: false, blocked: false }
   const at = toMin(start)
   const clashes = state.bookings
     .filter((b) => b.date === dateISO && ACTIVE(b) && b.id !== ignoreId && toMin(b.start) < at + spanOf(minutes, st) && at < toMin(b.start) + spanOf(b.minutes, st))
@@ -122,7 +172,16 @@ export function timeWarnings(state, dateISO, start, minutes, ignoreId) {
   const lim = dayLimits(st, dateISO)
   const late = lim.lastStart != null ? at > lim.lastStart || at + minutes > lim.latestEnd : at + minutes > close * 60
   const offHours = !closedDay && (at < open * 60 || late || inLunch)
-  return { clashes, closedDay, offHours, inLunch, open, close }
+  const block = blockOf(st, dateISO)
+  const blocked = Boolean(block && (block.all || block.times.includes(start)))
+  return { clashes, closedDay, offHours, inLunch, open, close, blocked, blockNote: blocked ? block.note : '' }
+}
+
+// Horários normais de um dia (sem contar lavagens marcadas nem bloqueios): é o que dá para bloquear um a um.
+export function daySlotTimes(state, dateISO) {
+  const st = state.settings
+  const minutes = Math.min(...['P', 'M', 'G'].map((k) => Number(st.durations?.[k]) || 60))
+  return availableSlots({ settings: { ...st, blocks: {} }, bookings: [], busy: [], remote: false }, dateISO, minutes, undefined, { team: true })
 }
 
 export function nextOpenDays(state, count = 14, opts = {}) {

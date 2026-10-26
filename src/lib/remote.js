@@ -17,6 +17,8 @@ const MESSAGES = {
   DADOS_INVALIDOS: 'Confira os dados e tente de novo.',
   PROMO_USADA: 'A promoção vale só para a primeira lavagem de cada cliente. Atualizamos o valor para o preço normal.',
   DATA_FECHADA: 'Esse dia não está aberto para agendamento. Escolha outra data.',
+  HORARIO_BLOQUEADO: 'Esse horário não está mais disponível. Escolha outro.',
+  ANTECEDENCIA: 'Agendamos com pelo menos 24 horas de antecedência. Escolha um horário mais à frente.',
   NAO_ENCONTRADO: 'Não encontramos. Confira os dados.',
   MUITAS_TENTATIVAS: 'Muitas tentativas. Espere 15 minutos e tente de novo.',
   SENHA_INCORRETA: 'Senha incorreta.',
