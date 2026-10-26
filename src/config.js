@@ -13,8 +13,8 @@ export const BRAND = {
   instagram: 'movacarbrasil',
   // Link para o cliente avaliar a Movacar no Google (Perfil da Empresa). Vai no fim de toda lavagem.
   googleReview: 'https://g.page/r/CagDSZqgbB-SECE/review',
-  // Postagens do Instagram que aparecem no site (código depois de /p/ ou /reel/ no link), da mais nova para a mais antiga.
-  instagramPosts: ['DedDuQguJmk', 'DecPvzYO7-R', 'DeKMuXrhvZF', 'DeKL-dlln2G', 'DeKLok6OjMB'],
+  // Postagens do Instagram que aparecem no site (código depois de /p/ ou /reel/ no link), da mais nova para a mais antiga. Atualizado em 26/10/2026.
+  instagramPosts: ['DexcLicvZBT', 'De66dJlEVfV', 'De4vHTVh20z', 'De4ujYlsqhJ', 'De2m2B2jxoY', 'De2mbAfPz0z'],
   // Meta Pixel (conjunto de dados "Movacar" no Gerenciador de Eventos). Vazio = sem pixel. Ver src/lib/pixel.js
   metaPixel: '1331640450714496',
   // Microsoft Clarity (mapa de cliques e gravação de sessões). Vazio = desligado. Ver src/lib/clarity.js
