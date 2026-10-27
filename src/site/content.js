@@ -7,6 +7,7 @@
 import { BRAND, SIZES, SERVICE } from '../config'
 import { money0 } from '../lib/format'
 import { promoInfo, promoOff, promoWhen } from '../lib/promo'
+import { plansOf, planFrom } from '../lib/plans'
 
 export const SITE = 'https://movacar.com.br'
 export const PHONE_DISPLAY = '(31) 99915-0767'
@@ -54,8 +55,17 @@ export function homeFaq(s) {
     ['Quanto tempo demora?', 'Depende do tamanho do carro e de quanto ele está sujo. Você não precisa esperar: segue o seu dia e acompanha cada etapa pelo app.'],
     ['Quando e como eu pago?', 'Depois de ver o carro pronto, por Pix, cartão ou dinheiro.'],
     ['E se chover?', 'Remarcamos sem custo, no horário que você escolher.'],
+    ...(planQ(s) ? [planQ(s)] : []),
     ...(promoQ(s) ? [promoQ(s)] : []),
   ]
+}
+
+// Plano mensal (só quando os planos estão ligados nas Configurações)
+export function planQ(s) {
+  const p = plansOf(s)
+  if (!p.active) return null
+  const q = p.freqs.quinzenal, w = p.freqs.semanal
+  return ['Vocês têm plano mensal?', `Sim. No plano quinzenal são ${q.visits} lavagens por mês, a partir de ${money0(planFrom(s, 'quinzenal'))}/mês; no semanal, ${w.visits} lavagens por mês, a partir de ${money0(planFrom(s, 'semanal'))}/mês. O dia e o horário ficam fixos, a cobrança é automática no cartão e você cancela quando quiser. O deslocamento é à parte, pelo endereço onde o carro fica.`]
 }
 
 // Desconto da primeira lavagem (só quando a promoção está ligada nas Configurações)

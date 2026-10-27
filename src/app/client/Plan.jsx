@@ -7,7 +7,7 @@
 // =====================================================================
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { motion, AnimatePresence } from 'motion/react'
+import { motion, AnimatePresence, LayoutGroup } from 'motion/react'
 import { ChevronLeft, Check, MapPin, Loader2, Repeat, CalendarDays, ShieldCheck, Sparkles, ChevronDown, MessageCircle, ArrowRight, Clock3, CreditCard, Car } from 'lucide-react'
 import { BRAND, SIZES, SERVICE, sizeKey } from '../../config'
 import { useStore, subscribeOnline, planStatus, refreshPublic, sizeInfo, REMOTE } from '../../lib/store'
@@ -19,14 +19,19 @@ import { siteHref } from '../../lib/hosts'
 import './booking.css'
 import './plan.css'
 
-const RULES = [
+const rulesOf = (st) => [
   ['Horário fixo', 'Você escolhe o dia e o horário. Ele fica reservado só para você.'],
   ['Cobrança automática', 'Todo mês no cartão, pelo Mercado Pago. Sem boleto, sem lembrar de pagar.'],
   ['Remarcar', 'Pode remarcar com mais de 24 h de antecedência. Cancelar ou faltar com menos de 24 h conta como lavagem feita.'],
   ['Lavagens do mês', 'Não acumulam. No máximo 1 pode passar para o mês seguinte, se for remarcada.'],
   ['Cancelar o plano', 'Quando quiser, sem multa. Vale a partir do próximo mês.'],
-  ['Deslocamento', 'Até 4 km da nossa base é grátis. Acima disso, cobrado por visita, já somado na mensalidade.'],
+  ['Deslocamento', st.feeEnabled === false ? 'Sem taxa de deslocamento.' : `Até ${st.freeKm ?? 4} km da nossa base é grátis. Acima disso, cobrado por visita, já somado na mensalidade.`],
 ]
+// Entrada dos horários: um de cada vez, de cima para baixo
+const SLOTS_V = { h: {}, s: { transition: { staggerChildren: 0.035, delayChildren: 0.04 } }, x: { opacity: 0, y: -6, transition: { duration: 0.14 } } }
+const SLOT_V = { h: { opacity: 0, y: 10, scale: 0.96 }, s: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 34 } } }
+const RULES_V = { h: {}, s: { transition: { staggerChildren: 0.045, delayChildren: 0.05 } } }
+const RULE_V = { h: { opacity: 0, y: 8 }, s: { opacity: 1, y: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } } }
 
 export default function Plan() {
   const [params] = useSearchParams()
@@ -239,24 +244,45 @@ function PlanForm() {
             {/* 4. Dia e horário fixo */}
             <div className="bk-group" id="pl-slot" tabIndex={-1}>
               <span className="bk-label">4. Dia e horário fixo</span>
-              <div className="pl-days" role="radiogroup" aria-label="Dia da semana">
-                {days.map((d) => (
-                  <button key={d} type="button" role="radio" aria-checked={weekday === d} className={`pl-day ${weekday === d ? 'sel' : ''}`} onClick={() => { setWeekday(d); clearErr('slot') }}>
-                    {weekday === d && <motion.span layoutId="pl-day" className="bk-day-thumb" transition={spring} />}
-                    <span>{WEEKDAY_SHORT[d]}</span>
-                  </button>
-                ))}
-              </div>
-              {weekday != null && (
-                <div className="bk-slots" role="radiogroup" aria-label="Horário">
-                  {!size ? <p className="bk-hint">Escolha o porte do carro para ver os horários.</p> : slots.map((h) => (
-                    <motion.button key={h} type="button" role="radio" aria-checked={start === h} className={`bk-slot num ${start === h ? 'sel' : ''}`} onClick={() => { setStart(h); clearErr('slot') }} whileTap={{ scale: 0.95 }} transition={spring}>
-                      {h}{start === h && <Check aria-hidden="true" />}
-                    </motion.button>
-                  ))}
+              <LayoutGroup id="pl-days">
+                <div className="pl-days" role="radiogroup" aria-label="Dia da semana">
+                  {days.map((d) => {
+                    const sel = weekday === d
+                    return (
+                      <motion.button key={d} type="button" role="radio" aria-checked={sel} aria-label={cap(WEEKDAY_NAMES[d])} className={`pl-day ${sel ? 'sel' : ''}`} onClick={() => { setWeekday(d); clearErr('slot') }} whileTap={{ scale: 0.94 }} transition={spring}>
+                        {sel && <motion.span layoutId="pl-day-thumb" className="pl-day-thumb" transition={spring} aria-hidden="true" />}
+                        <span className="pl-day-txt">{WEEKDAY_SHORT[d]}</span>
+                      </motion.button>
+                    )
+                  })}
                 </div>
-              )}
-              {weekday != null && start && <p className="bk-hint"><CalendarDays aria-hidden="true" /> {cap(WEEKDAY_NAMES[weekday])}, às {start}, {FREQ_TEXT[freq].every}. A equipe confirma as datas pelo WhatsApp.</p>}
+              </LayoutGroup>
+              <LayoutGroup id="pl-slots">
+                <AnimatePresence mode="wait" initial={false}>
+                  {weekday != null && (
+                    <motion.div key={`${weekday}-${size || 'x'}`} className="pl-slots" role="radiogroup" aria-label="Horário" variants={SLOTS_V} initial="h" animate="s" exit="x">
+                      {!size ? <motion.p variants={SLOT_V} className="bk-hint pl-slots-msg">Escolha o porte do carro para ver os horários.</motion.p>
+                        : !slots.length ? <motion.p variants={SLOT_V} className="bk-hint pl-slots-msg">Sem horários neste dia. Escolha outro.</motion.p>
+                        : slots.map((h) => {
+                          const sel = start === h
+                          return (
+                            <motion.button key={h} type="button" role="radio" aria-checked={sel} variants={SLOT_V} className={`pl-slot num ${sel ? 'sel' : ''}`} onClick={() => { setStart(h); clearErr('slot') }} whileTap={{ scale: 0.95 }}>
+                              {sel && <motion.span layoutId="pl-slot-thumb" className="pl-slot-thumb" transition={spring} aria-hidden="true" />}
+                              <span className="pl-slot-txt">{h}<AnimatePresence initial={false}>{sel && <motion.i key="ck" className="pl-slot-ck" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0, opacity: 0 }} transition={spring}><Check aria-hidden="true" /></motion.i>}</AnimatePresence></span>
+                            </motion.button>
+                          )
+                        })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </LayoutGroup>
+              <AnimatePresence initial={false}>
+                {weekday != null && start && (
+                  <motion.p key="when" className="bk-hint pl-when" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+                    <span><CalendarDays aria-hidden="true" /> {cap(WEEKDAY_NAMES[weekday])}, às {start}, {FREQ_TEXT[freq].every}. A equipe confirma as datas pelo WhatsApp.</span>
+                  </motion.p>
+                )}
+              </AnimatePresence>
               {errors.slot && <p className="bk-err" role="alert">{errors.slot}</p>}
             </div>
 
@@ -279,8 +305,15 @@ function PlanForm() {
               <AnimatePresence initial={false}>
                 {rulesOpen && (
                   <motion.div key="r" className="bk-incl-body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }}>
-                    <dl className="pl-rules">{RULES.map(([t, d]) => <div key={t}><dt><Check aria-hidden="true" />{t}</dt><dd>{d}</dd></div>)}</dl>
-                    <p className="bk-hint">Cada visita é a {SERVICE.name.toLowerCase()}: por fora e por dentro.</p>
+                    <motion.ul className="pl-rules" variants={RULES_V} initial="h" animate="s">
+                      {rulesOf(s.settings).map(([t, d]) => (
+                        <motion.li key={t} variants={RULE_V}>
+                          <span className="pr-ico" aria-hidden="true"><Check /></span>
+                          <span className="pr-txt"><b>{t}</b><span>{d}</span></span>
+                        </motion.li>
+                      ))}
+                    </motion.ul>
+                    <p className="pl-rules-foot"><Sparkles aria-hidden="true" /><span>Cada visita é a {SERVICE.name.toLowerCase()}: por fora e por dentro.</span></p>
                   </motion.div>
                 )}
               </AnimatePresence>

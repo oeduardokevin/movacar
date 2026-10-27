@@ -80,6 +80,7 @@ export default function Plans() {
 
       <div className="panel">
         <div className="panel-head"><h2>Tabela de preços</h2><Link to="/app/config"><Settings aria-hidden="true" style={{ width: 14, verticalAlign: -2 }} /> Ajustar em Configurações</Link></div>
+        <div className="pl-table-wrap">
         <table className="pl-table">
           <thead><tr><th>Porte</th>{FREQ_IDS.map((f) => <th key={f}>{plans.freqs[f].label}<small> · {plans.freqs[f].visits}/mês</small></th>)}</tr></thead>
           <tbody>
@@ -88,6 +89,7 @@ export default function Plans() {
             ))}
           </tbody>
         </table>
+        </div>
         <p className="muted" style={{ fontSize: 13 }}>Deslocamento à parte: {s.settings.freeKm} km grátis, depois {money(s.settings.feePerKm)} por km, por visita. Plano até {plans.maxKm} km.</p>
       </div>
 

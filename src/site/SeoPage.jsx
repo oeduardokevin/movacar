@@ -224,7 +224,7 @@ export default function SeoPage({ page }) {
             </div>
           </div>
         </section>
-        <FinalCTA />
+        <FinalCTA base="/" />
       </main>
       <Footer base="/" />
       <MobileBar />

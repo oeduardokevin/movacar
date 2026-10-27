@@ -142,7 +142,7 @@ function Shell({ role, children }) {
           ))}
         </nav>
         <div className="sb-foot">
-          {role === 'admin' && <NotifBell withLabel />}
+          {role === 'admin' && <NotifBell withLabel sheet />}
           <SyncBadge />
           <ThemeToggle withLabel />
           <a href={siteHref()} className="sb-link" title={slim ? 'Ver o site' : undefined}><Globe aria-hidden="true" /><span>Ver o site</span></a>

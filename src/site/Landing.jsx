@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion, useInView } from 'motion/react'
 import {
   Droplets, ListChecks, Camera, MapPin, ShieldCheck, Sparkles, CalendarDays, Car, Check, X, ChevronDown,
-  Handshake, LocateFixed, MessageCircle, ArrowUpRight, ArrowRight, Clock3, SprayCan, BadgeCheck, AppWindow,
+  Handshake, LocateFixed, MessageCircle, ArrowUpRight, ArrowRight, Clock3, SprayCan, BadgeCheck, AppWindow, Repeat,
 } from 'lucide-react'
 import { BRAND, BASE, SIZES, SERVICE, COMING_SOON } from '../config'
 import { useStore, addApplication } from '../lib/store'
@@ -12,7 +12,7 @@ import { travelFee, getPosition, lookupCEP, useAddressDistance } from '../lib/ge
 import { Button, Glass, Logo, LiquidBackground, Input, Select, Sheet, useToast, spring, softSpring, ThemeToggle } from '../components/ui'
 import { appHref } from '../lib/hosts'
 import { promoInfo, promoWhen, promoOff, promoOffLabel } from '../lib/promo'
-import { plansOf, planQuote, FREQ_IDS, FREQ_TEXT } from '../lib/plans'
+import { plansOf, planQuote, planFrom, FREQ_IDS, FREQ_TEXT } from '../lib/plans'
 import InstagramFeed from './InstagramFeed'
 import { IS_SSR, STILL } from '../lib/ssr'
 import { homeFaq, SERVICE_PAGES, CITY_PAGES } from './content'
@@ -70,7 +70,9 @@ export function SectionHead({ eyebrow, title, text, center }) {
 }
 
 /* ------------------------------------------------------------------ NAV */
-const LINKS = [['beneficios', 'Por que Movacar'], ['como-funciona', 'Como funciona'], ['produtos', 'Produtos'], ['precos', 'Preços'], ['area', 'Área']]
+const ALL_LINKS = [['beneficios', 'Por que Movacar'], ['como-funciona', 'Como funciona'], ['produtos', 'Produtos'], ['precos', 'Preços'], ['planos', 'Planos'], ['area', 'Área']]
+// Planos mensais: menor preço do plano mais barato (quinzenal), para chamadas como "a partir de R$ 125/mês"
+export const planMin = (settings) => planFrom(settings, 'quinzenal')
 
 function MenuIcon({ open }) {
   return (
@@ -85,6 +87,8 @@ export function Nav({ base = '' }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(null)
   const [scrolled, setScrolled] = useState(false)
+  const plansOn = useStore((st) => plansOf(st.settings).active)
+  const LINKS = plansOn ? ALL_LINKS : ALL_LINKS.filter(([id]) => id !== 'planos')
   const { scrollY } = useScroll()
   useEffect(() => scrollY.on('change', (v) => setScrolled(v > 24)), [scrollY])
   useEffect(() => {
@@ -109,6 +113,7 @@ export function Nav({ base = '' }) {
                 <a href={`${base}#${id}`} onMouseEnter={() => setActive(id)} onFocus={() => setActive(id)}>
                   {active === id && <motion.span layoutId="nav-lens" className="nav-lens" transition={spring} />}
                   <span>{label}</span>
+                  {id === 'planos' && <span className="nav-new">novo</span>}
                 </a>
               </li>
             ))}
@@ -254,6 +259,13 @@ function Hero() {
             <Button size="lg" href={appHref('/agendar')} magnetic arrow>Agendar lavagem</Button>
             <Button size="lg" variant="glass-btn" href="#precos">Ver preços</Button>
           </motion.div>
+          {plansOf(heroSettings).active && (
+            <motion.a className="hero-plan" href="#planos" initial={STILL ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.8 }}>
+              <span className="hp-ico"><Repeat aria-hidden="true" /></span>
+              <span className="hp-txt"><b>Novo: plano mensal</b><small>Lavagem a cada 15 dias ou toda semana, com horário fixo, a partir de <b className="num">{money0(planMin(heroSettings))}/mês</b></small></span>
+              <ArrowRight aria-hidden="true" className="hp-go" />
+            </motion.a>
+          )}
           <motion.ul className="hero-proof" initial={STILL ? false : 'h'} animate="s" variants={{ s: { transition: { staggerChildren: 0.08, delayChildren: 0.9 } } }}>
             {[`A partir de ${money0(MIN_PRICE)}`, heroSettings.feeEnabled === false ? 'Sem taxa de deslocamento' : `Sem taxa até ${heroSettings.freeKm} km`, 'Paga na entrega'].map((t) => (
               <motion.li key={t} variants={{ h: { opacity: 0, y: 8 }, s: { opacity: 1, y: 0 } }}><Check aria-hidden="true" />{t}</motion.li>
@@ -539,6 +551,18 @@ function Pricing() {
             </AnimatePresence>
           </Glass>
         </Reveal>
+        {plansOf(settings).active && (() => {
+          const q = planQuote(settings, { freq: 'quinzenal', size: sel, km: null, newClient: false })
+          return (
+            <Reveal>
+              <a className="plan-upsell" href="#planos">
+                <span className="pu-ico"><Repeat aria-hidden="true" /></span>
+                <span className="pu-txt"><b>Lava sempre? No plano mensal sai mais barato.</b><small>{size.name}: <b className="num">{money0(q.perWash)}</b> por lavagem no quinzenal ({money0(q.price)}/mês), com dia e horário fixos.</small></span>
+                <span className="pu-go">Ver planos <ArrowRight aria-hidden="true" /></span>
+              </a>
+            </Reveal>
+          )
+        })()}
         <p className="price-note">Carro muito sujo (barro, pelo, areia): + R$ 30, avisado antes. Em breve: {COMING_SOON.map((c) => c.name.toLowerCase()).join(', ')}.</p>
       </div>
     </section>
@@ -874,7 +898,9 @@ function PartnerBand() {
 }
 
 /* ------------------------------------------------------------------ CTA + FOOTER */
-export function FinalCTA() {
+export function FinalCTA({ base = '' }) {
+  const finalSettings = useStore((st) => st.settings)
+  const finalPlans = plansOf(finalSettings)
   return (
     <section className="final" id="agendar">
       <LiquidBackground />
@@ -885,6 +911,11 @@ export function FinalCTA() {
           <Button size="lg" href={appHref('/agendar')} magnetic arrow>Agendar lavagem</Button>
           <Button size="lg" variant="glass-btn" icon={MessageCircle} href={wa(`Olá! Quero agendar uma lavagem com a ${BRAND.name}.`)} target="_blank" rel="noopener">WhatsApp</Button>
         </Reveal>
+        {finalPlans.active && (
+          <Reveal as="p" className="final-plan" delay={0.15}>
+            <Repeat aria-hidden="true" /> Quer o carro sempre limpo? <a href={`${base}#planos`}>Conheça o plano mensal, a partir de {money0(planMin(finalSettings))}/mês</a>
+          </Reveal>
+        )}
       </div>
     </section>
   )
@@ -899,7 +930,7 @@ export function Footer({ base = '' }) {
           <p className="muted">{BRAND.tagline}. {BRAND.city}.</p>
         </div>
         <nav className="footer-links" aria-label="Rodapé">
-          <a href={`${base}#precos`}>Preços</a><a href={`${base}#area`}>Área</a>
+          <a href={`${base}#precos`}>Preços</a><a href={`${base}#planos`}>Planos mensais</a><a href={`${base}#area`}>Área</a>
           <a href={appHref()}>Entrar</a><a href={appHref('/entrar?perfil=equipe')}>Equipe</a><a href={appHref('/entrar?perfil=parceiro')}>Parceiros</a>
           <a href={`https://instagram.com/${BRAND.instagram}`} target="_blank" rel="noopener">Instagram <ArrowUpRight aria-hidden="true" /></a>
         </nav>

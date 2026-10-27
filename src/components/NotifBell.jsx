@@ -6,7 +6,7 @@
 //  Também mostra um aviso do sistema (notificação do celular/computador)
 //  quando aparece um retorno novo, se a pessoa já liberou as notificações.
 // =====================================================================
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import { Bell, MessageCircle, Check, X, Repeat, CalendarPlus } from 'lucide-react'
@@ -18,6 +18,19 @@ import { Sheet, Avatar, Empty, spring } from './ui'
 import '../app/client/plan.css'
 
 const SEEN_KEY = 'movacar-retornos-avisados'
+
+// Aberto/fechado compartilhado: os dois sininhos (menu lateral e barra do topo) abrem o MESMO modal.
+// Antes cada um tinha o seu e, vindo do aviso do celular (?avisos=1), abriam os dois ao mesmo tempo.
+let bellOpen = typeof location !== 'undefined' && /[?&]avisos=1/.test(location.hash)
+const listeners = new Set()
+const setBellOpen = (v) => { bellOpen = v; listeners.forEach((f) => f()) }
+const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f) }
+const useBellOpen = () => useSyncExternalStore(subscribe, () => bellOpen, () => false)
+// Fechar tira o ?avisos=1 do endereço (senão, ao recarregar, o modal abriria de novo)
+const closeBell = () => {
+  setBellOpen(false)
+  if (/[?&]avisos=1/.test(location.hash)) history.replaceState(null, '', location.hash.replace(/([?&])avisos=1&?/, '$1').replace(/[?&]$/, ''))
+}
 
 export function useTeamAlerts() {
   const s = useStore()
@@ -50,11 +63,20 @@ function useSystemNotify(returns) {
   }, [returns.map((r) => r.id).join(',')]) // eslint-disable-line
 }
 
-export default function NotifBell({ withLabel = false, className = '' }) {
+// `sheet`: só um dos sininhos desenha o modal (ele vai para o <body>, então aparece mesmo com o menu escondido)
+export default function NotifBell({ withLabel = false, className = '', sheet = false }) {
   const { returns, pending, count } = useTeamAlerts()
-  const [open, setOpen] = useState(() => typeof location !== 'undefined' && /[?&]avisos=1/.test(location.hash))
+  const open = useBellOpen()
+  const setOpen = setBellOpen
+  // Tocar no aviso do celular com o app já aberto: o endereço muda para ?avisos=1 e o modal abre
+  useEffect(() => {
+    if (!sheet) return
+    const onHash = () => { if (/[?&]avisos=1/.test(location.hash)) setBellOpen(true) }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [sheet])
   const navigate = useNavigate()
-  useSystemNotify(returns)
+  useSystemNotify(sheet ? returns : [])
 
   const send = (r) => {
     window.open(waLink(r.client.phone, followUpMessage(r)), '_blank', 'noopener')
@@ -75,7 +97,8 @@ export default function NotifBell({ withLabel = false, className = '' }) {
         {withLabel && <span>Avisos</span>}
       </button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="Avisos">
+      {sheet && (
+      <Sheet open={open} onClose={closeBell} title="Avisos">
         {!count && <Empty icon={Bell} title="Nada por agora" text="Quando um cliente completar 5 dias da lavagem, ele aparece aqui com a mensagem pronta para o WhatsApp." />}
 
         {returns.length > 0 && (
@@ -89,7 +112,7 @@ export default function NotifBell({ withLabel = false, className = '' }) {
                     <div className="nb-txt">
                       <b>{r.client.name}</b>
                       <small>{r.car?.model || 'Carro'} · lavou em {dateShort(r.booking.date)} · <em>há {r.since} dias</em></small>
-                      <p className="nb-preview">“{followUpMessage(r).split('\n')[1]}”</p>
+                      <p className="nb-preview"><span>“{followUpMessage(r).split('\n')[1]}”</span></p>
                     </div>
                     <div className="nb-actions">
                       <button type="button" className="nb-send" onClick={() => send(r)} aria-label={`Mandar mensagem para ${firstName(r.client.name)} no WhatsApp`}><MessageCircle aria-hidden="true" /><span>WhatsApp</span></button>
@@ -115,7 +138,7 @@ export default function NotifBell({ withLabel = false, className = '' }) {
                   </div>
                   <div className="nb-actions">
                     <button type="button" className="nb-send" onClick={() => window.open(waLink(x.phone, `Oi, ${firstName(x.name)}! Aqui é da Movacar. Vi que você começou a assinar o plano ${String(x.freqLabel || '').toLowerCase()}, mas o pagamento não foi concluído. Posso te ajudar a finalizar?`), '_blank', 'noopener')}><MessageCircle aria-hidden="true" /><span>WhatsApp</span></button>
-                    <button type="button" className="nb-skip" onClick={() => { setOpen(false); navigate('/app/planos') }} aria-label="Ver planos" title="Ver planos"><Check aria-hidden="true" /></button>
+                    <button type="button" className="nb-skip" onClick={() => { closeBell(); navigate('/app/planos') }} aria-label="Ver planos" title="Ver planos"><Check aria-hidden="true" /></button>
                   </div>
                 </li>
               ))}
@@ -124,6 +147,7 @@ export default function NotifBell({ withLabel = false, className = '' }) {
         )}
         {count > 0 && <p className="nb-foot muted">Ao tocar em WhatsApp, a mensagem abre pronta e o aviso sai da lista em todos os aparelhos.</p>}
       </Sheet>
+      )}
     </>
   )
 }

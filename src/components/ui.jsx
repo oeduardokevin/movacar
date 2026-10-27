@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from 'motion/react'
 import { X, CircleCheck, LoaderCircle, ArrowRight, Sun, Moon, Eye, EyeOff } from 'lucide-react'
 import { useTheme } from '../lib/theme'
 import { STATUS } from '../lib/store'
 import { initials, maskMoney, maskDecimal } from '../lib/format'
 import { BRAND } from '../config'
+import { IS_SSR } from '../lib/ssr'
 import { SYMBOL_M, SYMBOL_DROP, WORD } from './brand'
 
 export const spring = { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }
@@ -204,7 +206,9 @@ export function Sheet({ open, onClose, title, children, wide, footer }) {
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
   }, [open, onClose])
-  return (
+  // Sempre no <body>: dentro do menu lateral ou da barra do topo (que têm desfoque e posição fixa)
+  // o modal ficava preso nelas, cortado ou para fora da tela.
+  const node = (
     <AnimatePresence>
       {open && (
         <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
@@ -228,6 +232,7 @@ export function Sheet({ open, onClose, title, children, wide, footer }) {
       )}
     </AnimatePresence>
   )
+  return !IS_SSR && typeof document !== 'undefined' ? createPortal(node, document.body) : node
 }
 
 const ToastCtx = createContext(() => {})
