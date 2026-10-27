@@ -81,6 +81,16 @@ export const DEFAULT_SETTINGS = {
   // Taxas da maquininha (%), descontadas do que a empresa recebe
   cardFees: { credito: 0, debito: 0 },
   partnerPaysCardFee: true, // repasse do parceiro calculado sobre o valor já sem a taxa
+  // Planos mensais (27/10/2026): preço por porte, deslocamento cobrado à parte (por visita × visitas do mês).
+  // Plano só até maxKm da base. No 1º mês, quem nunca lavou ganha o mesmo desconto da 1ª lavagem.
+  plans: {
+    active: true,
+    maxKm: 15,
+    freqs: {
+      quinzenal: { label: 'Quinzenal', visits: 2, prices: { P: 125, M: 159, G: 195 } },
+      semanal: { label: 'Semanal', visits: 4, prices: { P: 239, M: 299, G: 369 } },
+    },
+  },
 }
 
 // Plano padrão: Lavagem Completa (externa + rodas + pretinho + vidros + aspiração + painel)
@@ -144,7 +154,6 @@ export const EXTRAS = [
 export const COMING_SOON = [
   { name: 'Lavagem a seco', desc: 'Quase sem água, ideal para garagem de prédio' },
   { name: 'Higienização de bancos', desc: 'Extratora para tecido e couro' },
-  { name: 'Clube mensal', desc: '2 lavagens por mês com desconto' },
 ]
 
 // ---------------------------------------------------------------- estoque

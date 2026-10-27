@@ -33,6 +33,9 @@ const MESSAGES = {
   SENHA_CURTA: 'A senha precisa ter pelo menos 8 caracteres.',
   TENTE_MAIS_TARDE: 'Muitos cadastros agora. Tente de novo em alguns minutos.',
   ACAO_INVALIDA: 'Ação não permitida.',
+  PLANO_FECHADO: 'Os planos mensais ainda não estão abertos. Fale com a gente no WhatsApp.',
+  PLANO_LONGE: 'Por enquanto o plano mensal atende até 15 km da nossa base. Fale com a gente no WhatsApp.',
+  PAGAMENTO_INDISPONIVEL: 'O pagamento online ainda não está ativo. Fale com a gente no WhatsApp para assinar.',
 }
 
 export class RpcError extends Error {
@@ -78,3 +81,20 @@ export async function uploadPhoto(path, blob) {
   return photoUrl(path)
 }
 export const photoUrl = (path) => `${URL_}/storage/v1/object/public/lavagens/${path}`
+
+// Funções do servidor (Edge Functions). Hoje: mp-assinatura (cobrança recorrente no Mercado Pago).
+export async function callFunction(name, body) {
+  let res
+  try {
+    res = await fetch(`${URL_}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch (e) {
+    throw new RpcError('OFFLINE', true)
+  }
+  const data = await res.json().catch(() => null)
+  if (!res.ok || data?.error) throw new RpcError(data?.error || `HTTP_${res.status}`)
+  return data
+}

@@ -1,0 +1,93 @@
+/* =====================================================================
+   Plano mensal — complementa booking.css (mesma linguagem visual)
+   ===================================================================== */
+.plan .pl-title { flex: 1; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 750; font-size: 17px; }
+.plan .pl-title svg { width: 18px; height: 18px; color: var(--aqua-deep); }
+.plan .bk-head h1 { max-width: 18ch; }
+
+.pl-freqs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pl-freq { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 18px 16px 16px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, background .2s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
+.pl-freq b { font-family: var(--font-display); font-size: 19px; font-weight: 750; }
+.pl-freq small { color: var(--ink-3); font-size: 12.5px; }
+.pl-freq .pl-from { margin-top: 8px; font-family: var(--font-display); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.pl-freq .pl-from em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--ink-3); margin-left: 2px; letter-spacing: 0; }
+.pl-freq .pl-save { font-size: 11.5px; font-weight: 750; color: var(--good); background: var(--good-soft); padding: 3px 9px; border-radius: var(--r-pill); }
+.pl-freq .bc-radio { position: absolute; top: 14px; right: 14px; }
+.pl-freq.sel { border-color: var(--aqua); background: color-mix(in srgb, var(--aqua-soft) 50%, var(--surface)); box-shadow: 0 12px 28px -20px rgba(16, 179, 200, .9); }
+.pl-freq.sel .bc-radio { background: var(--aqua); border-color: var(--aqua); color: #032a31; }
+.pl-freq:focus-visible { outline: 2.5px solid var(--aqua); outline-offset: 2px; }
+.pl-tag { position: absolute; top: -10px; left: 14px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--sun); color: #2a1a00; padding: 3px 9px; border-radius: var(--r-pill); }
+
+.plan .pl-car { width: 62px; display: grid; place-items: center; color: var(--ink-3); }
+.plan .pl-car svg { width: 30px; height: 30px; }
+.plan .bk-card.sel .pl-car { color: var(--aqua-deep); }
+.plan .bc-price s { font-size: 12.5px; color: var(--ink-3); }
+.plan .bc-price small { font-size: 11.5px; color: var(--ink-3); margin-top: -2px; }
+.plan .bc-txt em { color: var(--aqua-ink, var(--ink-2)); background: var(--aqua-soft); }
+
+.pl-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.pl-day { position: relative; height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; text-transform: capitalize; cursor: pointer; }
+.pl-day > span { position: relative; z-index: 1; }
+.pl-day.sel { color: var(--bg); border-color: transparent; }
+.pl-day .bk-day-thumb { border-radius: 13px; }
+.plan .bk-hint svg { width: 14px; height: 14px; vertical-align: -2px; }
+.plan .bk-prices small { color: var(--ink-3); font-size: 12px; }
+.pl-then { margin: -4px 0 10px; font-size: 13px; color: var(--ink-3); text-align: right; }
+
+.pl-rules { margin: 0; padding: 4px 2px 6px; display: grid; gap: 12px; }
+.pl-rules dt { display: flex; align-items: center; gap: 8px; font-weight: 750; }
+.pl-rules dt svg { width: 16px; height: 16px; color: var(--good); }
+.pl-rules dd { margin: 2px 0 0 24px; color: var(--ink-2); font-size: 14px; }
+
+.pl-center { min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 14px; padding: 24px 16px; text-align: center; }
+.pl-done { width: min(440px, 100%); display: grid; justify-items: center; gap: 14px; padding: 28px 22px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 80px -40px rgba(11, 27, 36, .45); }
+.pl-done h1 { margin: 4px 0 0; font-family: var(--font-display); font-size: 28px; letter-spacing: -0.02em; }
+.pl-done p { margin: 0; color: var(--ink-2); }
+.pl-done .dn-list { width: 100%; text-align: left; }
+.pl-done-ico { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; }
+.pl-done-ico svg { width: 34px; height: 34px; stroke-width: 3; }
+.pl-done-ico.ok { background: var(--good-soft); color: var(--good); }
+.pl-done-ico.wait { background: var(--sun-soft); color: var(--sun-ink, var(--warn)); }
+.pl-done-actions { width: 100%; display: grid; gap: 10px; }
+
+@media (max-width: 560px) {
+  .pl-freqs { gap: 8px; }
+  .pl-freq { padding: 16px 12px 14px; }
+  .pl-freq .pl-from { font-size: 22px; }
+  .pl-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- sininho de avisos (painel) */
+.bell-btn { position: relative; display: inline-flex; align-items: center; gap: 12px; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.bell-btn:not(.sb-link) { width: 44px; height: 44px; justify-content: center; border-radius: 14px; }
+.bell-btn:not(.sb-link):hover { background: var(--surface-2); color: var(--ink); }
+.bell-btn.has { color: var(--ink); }
+.bell-ico { position: relative; display: inline-flex; z-index: 1; font-style: normal; flex: none; }
+.bell-ico svg { width: 20px; height: 20px; }
+.bell-badge { position: absolute; top: -7px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.nb-sec { display: grid; gap: 10px; margin-bottom: 18px; }
+.nb-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 750; color: var(--ink-2); }
+.nb-h svg { width: 16px; height: 16px; color: var(--aqua-deep); }
+.nb-h small { margin-left: auto; font-size: 12px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink-3); }
+.nb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nb-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); }
+.nb-txt { display: grid; gap: 2px; min-width: 0; }
+.nb-txt b { font-weight: 750; }
+.nb-txt small { color: var(--ink-3); font-size: 12.5px; }
+.nb-txt small em { font-style: normal; font-weight: 750; color: var(--warn); }
+.nb-preview { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-actions { display: flex; align-items: center; gap: 6px; }
+.nb-send { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: var(--r-pill); border: 0; background: #1fa855; color: #fff; font: inherit; font-weight: 750; font-size: 13.5px; cursor: pointer; }
+.nb-send svg { width: 16px; height: 16px; }
+.nb-skip { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-3); cursor: pointer; }
+.nb-skip svg { width: 16px; height: 16px; }
+.nb-foot { font-size: 12.5px; }
+@media (max-width: 520px) { .nb-send span { display: none; } .nb-send { width: 40px; padding: 0; justify-content: center; } }
+
+/* ---------------------------------------------------------------- painel › planos */
+.pl-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 10px; }
+.pl-table th, .pl-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.pl-table th small { font-weight: 500; color: var(--ink-3); }
+.pl-sheet { display: grid; gap: 14px; }
+.pl-sheet p { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pl-sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }

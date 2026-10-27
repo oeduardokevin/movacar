@@ -67,6 +67,12 @@ function messages(event: string, b: Booking | null, today: string, kind: Kind): 
       body: `${b.name || 'Cliente'} cancelou ${brl(b.total)} · ${carro(b)} · ${local(b)}. Horário liberado na agenda.`,
       url: './#/app/agenda', tag: tag('cancelada'),
     }
+    // 5 dias depois da lavagem: lembrar a equipe de chamar o cliente de volta (a mensagem pronta está no sininho)
+    if (event === 'retorno') return {
+      title: `Hora de chamar ${first(b.name)} de volta`,
+      body: `Lavou ${b.car ? `o ${b.car}` : 'o carro'} há 5 dias e não tem nada marcado. Toque para mandar a mensagem pronta no WhatsApp.`,
+      url: './#/app/painel?avisos=1', tag: tag('retorno'),
+    }
     if (event === 'avaliacao' && b.rating) return {
       title: `Nova avaliação: ${stars(Number(b.rating))} (${b.rating})`,
       body: `${first(b.name)}${b.ratingComment ? `: “${b.ratingComment}”` : ' avaliou a lavagem.'}`,

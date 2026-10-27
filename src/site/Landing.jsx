@@ -12,6 +12,7 @@ import { travelFee, getPosition, lookupCEP, useAddressDistance } from '../lib/ge
 import { Button, Glass, Logo, LiquidBackground, Input, Select, Sheet, useToast, spring, softSpring, ThemeToggle } from '../components/ui'
 import { appHref } from '../lib/hosts'
 import { promoInfo, promoWhen, promoOff, promoOffLabel } from '../lib/promo'
+import { plansOf, planQuote, FREQ_IDS, FREQ_TEXT } from '../lib/plans'
 import InstagramFeed from './InstagramFeed'
 import { IS_SSR, STILL } from '../lib/ssr'
 import { homeFaq, SERVICE_PAGES, CITY_PAGES } from './content'
@@ -544,6 +545,60 @@ function Pricing() {
   )
 }
 
+/* ------------------------------------------------------------------ PLANOS MENSAIS */
+function MonthlyPlans() {
+  const settings = useStore((s) => s.settings)
+  const plans = plansOf(settings)
+  const [sel, setSel] = useState('M')
+  if (!plans.active) return null
+  return (
+    <section className="section alt" id="planos">
+      <div className="container narrow">
+        <SectionHead eyebrow="Planos mensais" title="Carro sempre limpo, sem pensar nisso." text="Horário fixo, a equipe vai até você e a cobrança é automática todo mês. Mais barato que lavar avulso. Cancele quando quiser." center />
+        <Reveal>
+          <div className="size-picker plan-size" role="radiogroup" aria-label="Porte do carro">
+            {SIZES.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={sel === x.id} className={`size-opt ${sel === x.id ? 'sel' : ''}`} onClick={() => setSel(x.id)}>
+                {sel === x.id && <motion.span layoutId="plan-size-lens" className="size-lens" transition={spring} />}
+                <span className="so-name">{x.name}</span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
+        <div className="plan-grid">
+          {FREQ_IDS.map((f, k) => {
+            const q = planQuote(settings, { freq: f, size: sel, km: null, newClient: false })
+            return (
+              <Reveal key={f} delay={k * 0.08}>
+                <Glass className={`plan-card ${f === 'quinzenal' ? 'hl' : ''}`} strong>
+                  {f === 'quinzenal' && <span className="plan-flag">Mais escolhido</span>}
+                  <span className="plan-name">{q.label}</span>
+                  <span className="plan-every">{FREQ_TEXT[f].every} · {q.visits} lavagens por mês</span>
+                  <div className="plan-price">
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.b key={sel + f} className="num" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }} transition={{ duration: 0.35, ease }}>{money0(q.price)}</motion.b>
+                    </AnimatePresence>
+                    <small>/mês</small>
+                  </div>
+                  <span className="plan-was num"><s>{money0(q.listMonthly)}</s> avulso · <em>economize {money0(q.saving)} ({q.savingPct}%)</em></span>
+                  <ul className="includes">
+                    <li><Check aria-hidden="true" />{q.visits} lavagens completas, por fora e por dentro</li>
+                    <li><Check aria-hidden="true" />Dia e horário fixos, reservados para você</li>
+                    <li><Check aria-hidden="true" />Cobrança automática no cartão</li>
+                    <li><Check aria-hidden="true" />Cancele quando quiser, sem multa</li>
+                  </ul>
+                  <Button variant={f === 'quinzenal' ? 'aqua' : ''} href={appHref(`/plano?frequencia=${f}&porte=${sel}`)} arrow block>Assinar o {q.label.toLowerCase()}</Button>
+                </Glass>
+              </Reveal>
+            )
+          })}
+        </div>
+        <p className="price-note">Deslocamento à parte, calculado pelo endereço onde o carro fica: até {settings.freeKm} km é grátis. Plano até {plans.maxKm} km da nossa base.</p>
+      </div>
+    </section>
+  )
+}
+
 /* ------------------------------------------------------------------ GALERIA */
 function Gallery() {
   return (
@@ -928,6 +983,7 @@ export default function Landing() {
         <Gallery />
         <InstagramFeed />
         <Pricing />
+        <MonthlyPlans />
         <Compare />
         <Area />
         <FAQ />

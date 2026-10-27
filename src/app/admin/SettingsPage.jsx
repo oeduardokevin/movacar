@@ -15,6 +15,8 @@ import { pixKeyError, pixPayload } from '../../lib/pix'
 import PixQR from '../../components/PixQR'
 import PushOptIn from '../../components/PushOptIn'
 import BlocksCard from './BlocksCard'
+import { plansOf, FREQ_IDS } from '../../lib/plans'
+import { appHref } from '../../lib/hosts'
 import './settings.css'
 
 const SECTIONS = [
@@ -52,6 +54,7 @@ const draftOf = (st) => ({
   openDays: [...(st.openDays || [])], pixKey: pixKeyMask(st.pixKeyType || 'celular', st.pixKey || ''), pixName: st.pixName || '', pixCity: st.pixCity || '', pixKeyType: st.pixKeyType || 'celular',
   feeEnabled: st.feeEnabled !== false, partnerPaysCardFee: st.partnerPaysCardFee !== false,
   promo: { active: Boolean(st.promo?.active), prices: Object.fromEntries(SIZES.map((x) => [x.id, moneyText(st.promo?.prices?.[x.id] ?? st.promo?.price ?? 0)])), start: st.promo?.start || '', end: st.promo?.end || '' },
+  plans: (() => { const p = plansOf(st); return { active: p.active !== false, maxKm: br(p.maxKm), freqs: Object.fromEntries(FREQ_IDS.map((f) => [f, { ...p.freqs[f], prices: Object.fromEntries(SIZES.map((x) => [x.id, moneyText(p.freqs[f].prices[x.id])])) }])) } })(),
 })
 // O que realmente vai para o banco (números de verdade, textos limpos)
 const clean = (d) => ({
@@ -70,6 +73,7 @@ const clean = (d) => ({
   promo: { active: Boolean(d.promo?.active), price: Math.min(num(d.promo?.prices?.P), num(d.promo?.prices?.M), num(d.promo?.prices?.G)), prices: { P: num(d.promo?.prices?.P), M: num(d.promo?.prices?.M), G: num(d.promo?.prices?.G), XG: num(d.promo?.prices?.G) }, start: d.promo?.start || '', end: d.promo?.end || '' },
   // Pausa para almoço: null = sem pausa
   lunch: d.lunch ? { start: hmStr(d.lunch.start), end: hmStr(d.lunch.end) } : null,
+  plans: { active: Boolean(d.plans?.active), maxKm: num(d.plans?.maxKm) || 15, freqs: Object.fromEntries(FREQ_IDS.map((f) => [f, { ...d.plans.freqs[f], prices: Object.fromEntries(SIZES.map((x) => [x.id, num(d.plans.freqs[f].prices[x.id])])) }])) },
   fixedSlots: String(Array.isArray(d.fixedSlots) ? d.fixedSlots.join(',') : d.fixedSlots || '').split(/[\s,;]+/).map(hmStr).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).sort(),
   // Último horário de início e hora máxima para terminar (null = a lavagem termina até o fechamento)
   lastStart: d.lastStart === '' || d.lastStart == null ? null : Number(d.lastStart),
@@ -78,7 +82,7 @@ const clean = (d) => ({
 })
 // Em qual seção mora cada campo (para marcar "alterado" no menu)
 const FIELD_SECTION = {
-  prices: 'precos', promo: 'precos', durations: 'horarios', dirtyMinutes: 'horarios', safetyMin: 'horarios', feeEnabled: 'area', freeKm: 'area', feePerKm: 'area', maxKm: 'area',
+  prices: 'precos', promo: 'precos', plans: 'precos', durations: 'horarios', dirtyMinutes: 'horarios', safetyMin: 'horarios', feeEnabled: 'area', freeKm: 'area', feePerKm: 'area', maxKm: 'area',
   openDays: 'horarios', dayHours: 'horarios', lunch: 'horarios', fixedSlots: 'horarios', lastStart: 'horarios', latestEnd: 'horarios', bookingStart: 'horarios', minAdvanceHours: 'horarios', openHour: 'horarios', closeHour: 'horarios', slotStep: 'horarios', travelBuffer: 'horarios', teams: 'horarios',
   pixKey: 'pagamentos', pixKeyType: 'pagamentos', pixName: 'pagamentos', pixCity: 'pagamentos', cardFees: 'pagamentos', partnerPaysCardFee: 'pagamentos',
   split: 'divisao', partnerCommission: 'divisao', adminPin: 'seguranca',
@@ -187,6 +191,7 @@ export default function SettingsPage() {
     pix: d.pixKey ? pixKeyError(d.pixKey, d.pixKeyType) : '',
     pin: !REMOTE && String(d.adminPin || '').length < 4 ? 'O PIN precisa ter pelo menos 4 números.' : '',
     prices: SIZES.some((x) => c.prices[x.id] <= 0) ? 'As três categorias precisam de um preço.' : '',
+    plans: c.plans.active && FREQ_IDS.some((f) => SIZES.some((x) => !(c.plans.freqs[f].prices[x.id] > 0))) ? 'Nos planos mensais, informe os seis preços.' : '',
     durations: SIZES.some((x) => !(c.durations[x.id] >= 30)) ? 'Cada categoria precisa de pelo menos 30 minutos de serviço.' : '',
   }
   const firstError = Object.values(errors).find(Boolean)
@@ -222,7 +227,7 @@ export default function SettingsPage() {
   }, [dirty])
 
   const save = () => {
-    if (firstError) { toast(firstError); const k = Object.keys(errors).find((x) => errors[x]); jump({ hours: 'horarios', lunch: 'horarios', promo: 'precos', sat: 'horarios', days: 'horarios', split: 'divisao', maxKm: 'area', pix: 'pagamentos', pin: 'seguranca', prices: 'precos' }[k]); return }
+    if (firstError) { toast(firstError); const k = Object.keys(errors).find((x) => errors[x]); jump({ hours: 'horarios', lunch: 'horarios', promo: 'precos', sat: 'horarios', days: 'horarios', split: 'divisao', maxKm: 'area', pix: 'pagamentos', pin: 'seguranca', prices: 'precos', plans: 'precos' }[k]); return }
     const { blocks, ...rest } = c // folgas e bloqueios salvam na hora, pelo próprio cartão
     updateSettings(rest)
     setD(draftOf({ ...st, ...rest }))
@@ -319,6 +324,21 @@ export default function SettingsPage() {
                   <span>e</span>
                   <Input type="date" aria-label="Promoção: último dia" value={d.promo.end} onChange={(e) => setIn('promo', 'end', e.target.value)} disabled={!d.promo.active} />
                 </div>
+              </Row>
+            </div>
+            <div className="panel set-card" style={{ marginTop: 16 }}>
+              <Row title="Planos mensais" help={errors.plans || `Assinatura com cobrança automática todo mês (Mercado Pago). Deslocamento à parte, por visita. Página: ${appHref('/plano')}`}>
+                <Toggle checked={d.plans.active} onChange={(v) => setD((x) => ({ ...x, plans: { ...x.plans, active: v } }))} label="Planos mensais abertos" />
+              </Row>
+              {FREQ_IDS.map((f) => SIZES.map((x) => (
+                <Row key={f + x.id} title={`${d.plans.freqs[f].label} (${d.plans.freqs[f].visits}/mês): ${x.name}`} help={`Avulso seria ${money0(num(d.prices[x.id]) * d.plans.freqs[f].visits)} por mês.`}>
+                  <Affix prefix="R$" width={132} inputMode="numeric" placeholder="0,00" value={d.plans.freqs[f].prices[x.id]} disabled={!d.plans.active}
+                    onChange={(e) => setD((y) => ({ ...y, plans: { ...y.plans, freqs: { ...y.plans.freqs, [f]: { ...y.plans.freqs[f], prices: { ...y.plans.freqs[f].prices, [x.id]: maskMoney(e.target.value) } } } } }))}
+                    aria-label={`Plano ${d.plans.freqs[f].label.toLowerCase()} para ${x.name.toLowerCase()}`} />
+                </Row>
+              )))}
+              <Row title="Distância máxima do plano" help="Visita fixa todo mês muito longe come o lucro. Acima disso, a página pede para falar no WhatsApp.">
+                <Affix suffix="km" width={110} inputMode="decimal" value={d.plans.maxKm} disabled={!d.plans.active} onChange={(e) => setD((y) => ({ ...y, plans: { ...y.plans, maxKm: kmIn(e.target.value) } }))} aria-label="Distância máxima do plano" />
               </Row>
             </div>
           </Section>

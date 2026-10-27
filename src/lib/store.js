@@ -8,7 +8,8 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_SETTINGS, SIZES, sizeKey } from '../config'
 import { today, addDays, uid, toMin, toHHMM } from './format'
-import { REMOTE, rpc, uploadPhoto, RpcError } from './remote'
+import { REMOTE, rpc, uploadPhoto, RpcError, callFunction } from './remote'
+import { planQuote, planDates, plansOf } from './plans'
 import { compressImage, blobToDataUrl } from './photos'
 
 export { REMOTE }
@@ -16,7 +17,7 @@ const KEY = REMOTE ? 'movacar:live:v1' : 'movacar:v1'
 const OLD_KEY = 'brilho-na-porta:v1'
 const META_KEY = 'movacar:live:meta'
 const listeners = new Set()
-const COLS = ['clients', 'partners', 'bookings', 'transactions', 'applications']
+const COLS = ['clients', 'partners', 'bookings', 'transactions', 'applications', 'subscriptions']
 
 export const STATUS = {
   agendado: { label: 'Agendado', tone: 'info' },
@@ -45,6 +46,7 @@ function blank() {
     transactions: [],
     partners: [],
     applications: [],
+    subscriptions: [], // planos mensais (quinzenal e semanal)
     products: [], // estoque (equipe: owner 'admin'; parceiro: owner = id dele)
     caps: {},     // o que o servidor já aceita (ex.: products, depois da migração 007)
     busy: [],
@@ -229,14 +231,14 @@ async function pullAdmin(full = false) {
 function applyClient(p) {
   if (!p?.client) return
   const c = { ...p.client, id: p.client.id }
-  quiet((s) => ({ ...s, session: { role: 'client', id: c.id, token: p.token }, clients: [c], bookings: p.bookings || [], partners: [], transactions: [], applications: [] }))
+  quiet((s) => ({ ...s, session: { role: 'client', id: c.id, token: p.token }, clients: [c], bookings: p.bookings || [], partners: [], transactions: [], applications: [], subscriptions: [] }))
 }
 function applyPartner(p) {
   if (!p?.partner) return
   const stockOn = Array.isArray(p.products)
   // estoque criado no aparelho antes de o servidor aceitar: sobe agora
   const localOnly = stockOn && !state.caps?.products ? (state.products || []).filter((x) => x.owner === p.partner.id && !p.products.some((y) => y.id === x.id)) : []
-  quiet((s) => ({ ...s, session: { role: 'partner', id: p.partner.id, token: p.token }, partners: [p.partner], clients: p.clients || [], bookings: p.bookings || [], transactions: p.transactions || [], applications: [],
+  quiet((s) => ({ ...s, session: { role: 'partner', id: p.partner.id, token: p.token }, partners: [p.partner], clients: p.clients || [], bookings: p.bookings || [], transactions: p.transactions || [], applications: [], subscriptions: [],
     products: stockOn ? [...p.products, ...localOnly] : s.products || [], caps: { ...s.caps, products: stockOn } }))
   localOnly.forEach((x) => pushPartnerStock('save', x))
 }
@@ -791,6 +793,83 @@ export function updateApplication(id, patch) {
   setState((s) => ({ ...s, applications: s.applications.map((a) => (a.id === id ? { ...a, ...patch } : a)) }))
 }
 
+// ---------------------------------------------------------------- planos mensais
+// Assinar: o servidor recalcula o valor e cria a assinatura; a função do Mercado Pago devolve o link de pagamento.
+// Sem servidor (modo demonstração), a assinatura fica ativa no aparelho, para testar o fluxo.
+export async function subscribeOnline(payload) {
+  if (!REMOTE) {
+    const q = planQuote(state.settings, { freq: payload.freq, size: payload.size, km: payload.km, newClient: payload.newClient })
+    const now = new Date().toISOString()
+    let clientId = state.clients.find((c) => c.phone && c.phone === payload.phone)?.id
+    if (!clientId) clientId = localUpsertClient({ name: payload.name, phone: payload.phone, email: payload.email, tags: ['Plano'] })
+    const sub = { id: uid('s_'), clientId, status: 'ativa', name: payload.name, phone: payload.phone, email: payload.email, freq: payload.freq, freqLabel: q.label, visits: q.visits, size: q.size,
+      car: payload.car, address: payload.address, km: q.km, weekday: payload.weekday, start: payload.start, price: q.price, listMonthly: q.listMonthly, feeVisit: q.feeVisit, fee: q.fee,
+      monthly: q.monthly, firstDiscount: q.discount, firstCharge: q.firstCharge, notes: payload.notes || '', payments: [], createdAt: now, activatedAt: now, history: [{ status: 'ativa', at: now }], demo: true }
+    setState((s) => ({ ...s, subscriptions: [sub, ...(s.subscriptions || [])] }))
+    return { sub, initPoint: null }
+  }
+  const tk = role() === 'client' ? token() : null
+  const sub = await rpc('client_subscribe', { p: { ...payload, token: tk } })
+  let initPoint = null
+  try { initPoint = (await callFunction('mp-assinatura', { action: 'create', id: sub.id }))?.init_point || null }
+  catch (e) { if (!/HTTP_404|MP_NAO_CONFIGURADO/.test(String(e.code))) throw e; throw new RpcError('PAGAMENTO_INDISPONIVEL') }
+  if (role() === 'admin') pullAdmin()
+  return { sub, initPoint }
+}
+export async function planStatus(id) { return REMOTE ? rpc('plan_status', { p_id: id }) : state.subscriptions.find((x) => x.id === id) || null }
+export function updateSubscription(id, patch) {
+  setState((s) => ({ ...s, subscriptions: (s.subscriptions || []).map((x) => (x.id === id ? { ...x, ...patch } : x)) }))
+}
+// Status mudado pela equipe (ex.: pagou em dinheiro, pausar). O servidor fica com o mais recente entre equipe e Mercado Pago.
+export function setSubscriptionStatus(id, status) {
+  const at = new Date().toISOString()
+  setState((s) => ({ ...s, subscriptions: (s.subscriptions || []).map((x) => (x.id === id ? { ...x, status, statusBy: 'equipe', statusAt: at, history: [...(x.history || []), { status, at, by: 'equipe' }] } : x)) }))
+}
+// Cancelar: para a cobrança no Mercado Pago (se houver) e marca como cancelada
+export async function cancelSubscription(id) {
+  const sub = (state.subscriptions || []).find((x) => x.id === id)
+  if (!sub) return
+  if (REMOTE && sub.mpId && role() === 'admin') {
+    await flush()
+    await callFunction('mp-assinatura', { action: 'cancel', id, token: token() })
+    await pullAdmin()
+    return
+  }
+  setSubscriptionStatus(id, 'cancelada')
+}
+// Gera as lavagens do horário fixo nos próximos 31 dias (as que ainda não existem). Devolve { created, conflicts }.
+export function generatePlanBookings(id, fromISO = today()) {
+  const sub = (state.subscriptions || []).find((x) => x.id === id)
+  if (!sub) return { created: 0, conflicts: [] }
+  const dates = planDates(sub, fromISO, 31)
+  const minutes = washMinutes(state, sub.size, false)
+  const conflicts = []
+  const made = []
+  for (const date of dates) {
+    if (state.bookings.some((b) => b.subscriptionId === id && b.date === date && b.status !== 'cancelado')) continue
+    const busy = state.bookings.some((b) => b.date === date && b.status !== 'cancelado' && b.start === sub.start)
+    if (busy) { conflicts.push(date); continue }
+    const client = state.clients.find((c) => c.id === sub.clientId)
+    let carId = client?.cars?.find((c) => (c.model || '').toLowerCase() === (sub.car?.model || '').toLowerCase())?.id
+    if (client && !carId) carId = addCar(client.id, { model: sub.car?.model || 'Carro', color: sub.car?.color || '', size: sub.size, plate: '' })
+    made.push(createBooking({
+      clientId: sub.clientId, carId: carId || null, size: sub.size, price: 0, fee: 0, extras: [], total: 0,
+      date, start: sub.start, minutes, address: sub.address || {}, km: sub.km, notes: `Plano ${String(sub.freqLabel || '').toLowerCase()}`,
+      paymentMethod: 'Plano', subscriptionId: id, plan: { freq: sub.freq, label: sub.freqLabel },
+      payment: { method: 'Plano', status: 'pago', paidAt: new Date().toISOString(), fee: 0 },
+    }))
+  }
+  return { created: made.length, conflicts }
+}
+export const subscriptionOf = (s, clientId) => (s.subscriptions || []).find((x) => x.clientId === clientId && (x.status === 'ativa' || x.status === 'pausada'))
+export { plansOf }
+
+// ---------------------------------------------------------------- retornos (5 dias depois da lavagem)
+// Marca que a equipe já mandou a mensagem (ou dispensou) para esta lavagem: o aviso sai da lista em todos os aparelhos.
+export function markFollowUp(bookingId, kind = 'enviado') {
+  updateBooking(bookingId, { followUp: { kind, at: new Date().toISOString() } })
+}
+
 // ---------------------------------------------------------------- settings / backup
 export function updateSettings(patch) { setState((s) => ({ ...s, settings: { ...s.settings, ...patch } })) }
 export function exportBackup() { return JSON.stringify({ ...state, session: null, busy: undefined, sync: undefined, caps: undefined }, null, 2) }
@@ -887,7 +966,16 @@ function seed(s) {
   ]
   exp.forEach(([d, category, description, amount, more], i) => transactions.push({ id: 't_ex' + i, type: 'saida', category, description, amount, method: 'Pix', date: addDays(t, d), demo: true, ...(more || {}) }))
   const applications = [{ id: 'a_demo1', name: 'Lucas Andrade', phone: '31977770001', district: 'Contagem', hasKit: 'Tenho parte do kit', experience: '2 anos em lava-jato', createdAt: new Date().toISOString(), status: 'nova', demo: true }]
-  return { ...s, demo: true, clients, partners, bookings, transactions, applications }
+  // planos mensais de exemplo
+  const subs = [[0, 'quinzenal', 6, '08:00', 'ativa'], [3, 'semanal', 2, '09:50', 'ativa'], [6, 'quinzenal', 4, '14:00', 'aguardando_pagamento']].map(([ci, freq, weekday, start, status], i) => {
+    const c = clients[ci]
+    const q = planQuote(s.settings, { freq, size: sizeKey(c.cars[0].size), km: c.addresses[0].km, newClient: false })
+    const at = new Date(Date.now() - (12 - i * 4) * 864e5).toISOString()
+    return { id: 's_demo' + i, clientId: c.id, status, name: c.name, phone: c.phone, email: '', freq, freqLabel: q.label, visits: q.visits, size: q.size, car: { model: c.cars[0].model, color: c.cars[0].color },
+      address: c.addresses[0], km: q.km, weekday, start, price: q.price, listMonthly: q.listMonthly, feeVisit: q.feeVisit, fee: q.fee, monthly: q.monthly, firstDiscount: 0, firstCharge: q.monthly,
+      payments: status === 'ativa' ? [{ id: 'pay_demo' + i, amount: q.monthly, status: 'approved', date: at.slice(0, 10) }] : [], createdAt: at, activatedAt: status === 'ativa' ? at : null, history: [{ status, at }], demo: true }
+  })
+  return { ...s, demo: true, clients, partners, bookings, transactions, applications, subscriptions: subs }
 }
 
 export { toMin, toHHMM }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, NavLink, useLocation, useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
 import {
-  LayoutDashboard, CalendarDays, Users, Wallet, Handshake, Settings, LogOut, Home, CalendarCheck, User, Plus, Sun, Moon, Globe, MoreHorizontal, Car, Cloud, CloudOff, RefreshCw, Route as RouteIcon, Receipt, ChartColumn, Boxes, PanelLeftClose, PanelLeftOpen,
+  LayoutDashboard, CalendarDays, Users, Wallet, Handshake, Settings, LogOut, Home, CalendarCheck, User, Plus, Repeat, Sun, Moon, Globe, MoreHorizontal, Car, Cloud, CloudOff, RefreshCw, Route as RouteIcon, Receipt, ChartColumn, Boxes, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
 import { useStore, logout, REMOTE, syncNow, isStandalone } from '../lib/store'
 import { Logo, Sheet, spring, Avatar, ThemeToggle } from '../components/ui'
@@ -10,6 +10,7 @@ import Onboarding from '../components/Onboarding'
 import PushPrompt from '../components/PushPrompt'
 import { PushSetting } from '../components/PushOptIn'
 import CodeChip from '../components/CodeChip'
+import NotifBell from '../components/NotifBell'
 import { useTheme } from '../lib/theme'
 import { BRAND } from '../config'
 import './app.css'
@@ -30,6 +31,8 @@ import StreetMode from './street/StreetMode'
 import Expenses from './admin/Expenses'
 import Reports from './admin/Reports'
 import Stock from './stock/Stock'
+import Plan from './client/Plan'
+import Plans from './admin/Plans'
 import { siteHref } from '../lib/hosts'
 import { useScrollAway } from '../lib/scrollAway'
 
@@ -39,6 +42,7 @@ const NAV = {
     { to: '/app/rua', label: 'Modo rua', short: 'Rua', icon: RouteIcon },
     { to: '/app/agenda', label: 'Agenda', icon: CalendarDays },
     { to: '/app/clientes', label: 'Clientes', icon: Users },
+    { to: '/app/planos', label: 'Planos mensais', short: 'Planos', icon: Repeat },
     { to: '/app/financeiro', label: 'Financeiro', icon: Wallet },
     { to: '/app/gastos', label: 'Gastos', icon: Receipt },
     { to: '/app/estoque', label: 'Estoque', icon: Boxes },
@@ -138,6 +142,7 @@ function Shell({ role, children }) {
           ))}
         </nav>
         <div className="sb-foot">
+          {role === 'admin' && <NotifBell withLabel />}
           <SyncBadge />
           <ThemeToggle withLabel />
           <a href={siteHref()} className="sb-link" title={slim ? 'Ver o site' : undefined}><Globe aria-hidden="true" /><span>Ver o site</span></a>
@@ -154,6 +159,7 @@ function Shell({ role, children }) {
         {role === 'client' ? <span className="tb-space" /> : <span className="tb-title">{role === 'admin' ? 'Painel da equipe' : 'Área do parceiro'}</span>}
         {role === 'client' && <CodeChip variant="compact" />}
         {role === 'admin' && <SyncBadge />}
+        {role === 'admin' && <NotifBell className="tb-bell" />}
       </header>
 
       <main className="main" id="conteudo">
@@ -237,6 +243,9 @@ function StockGuard() {
 
 function Home0() {
   const session = useStore((s) => s.session)
+  // Volta do pagamento do plano (Mercado Pago): ?assinatura=ID
+  const sub = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('assinatura') : null
+  if (sub) return <Navigate to={`/app/plano?assinatura=${encodeURIComponent(sub)}`} replace />
   if (!session) return <Navigate to="/app/entrar" replace />
   return <Navigate to={session.role === 'admin' ? '/app/painel' : session.role === 'partner' ? '/app/parceiro' : '/app/inicio'} replace />
 }
@@ -249,6 +258,8 @@ export default function AppRoot() {
         <Route index element={<Home0 />} />
         <Route path="entrar" element={<Login />} />
         <Route path="agendar" element={<Booking />} />
+        <Route path="plano" element={<Plan />} />
+        <Route path="planos" element={<Guard role="admin"><Plans /></Guard>} />
         <Route path="inicio" element={<Guard role="client"><ClientHome /></Guard>} />
         <Route path="agendamentos" element={<Guard role="client"><ClientBookings /></Guard>} />
         <Route path="perfil" element={<Guard role="client"><ClientProfile /></Guard>} />
