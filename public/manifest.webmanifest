@@ -1,0 +1,21 @@
+{
+  "name": "Movacar · Lavagem de carro a domicílio",
+  "short_name": "Movacar",
+  "description": "Agende sua lavagem completa na porta de casa e acompanhe em tempo real.",
+  "lang": "pt-BR",
+  "start_url": "./#/app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f6",
+  "theme_color": "#eef4f6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Agendar lavagem", "url": "./#/app/agendar" },
+    { "name": "Painel da equipe", "url": "./#/app/painel" }
+  ]
+}

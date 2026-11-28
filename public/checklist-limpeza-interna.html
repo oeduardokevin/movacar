@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1B24">
+<title>Limpeza interna Movacar</title>
+<style>
+  /* Layout: uma coluna de bolso. Etapas numeradas na ordem real do trabalho; cada item é uma linha inteira tocável. */
+  :root {
+    --bg: #EDF3F5; --surface: #FFFFFF; --surface-2: #F4F8F9;
+    --ink: #0B1B24; --ink-2: #41545E; --ink-3: #6B7C85;
+    --line: #D5E0E4; --aqua: #10B3C8; --aqua-deep: #08788A; --aqua-soft: #DDF4F7;
+    --sun-soft: #FFF1D2; --sun-ink: #7A4E00;
+    --good: #12805C; --good-soft: #DDF3EA; --bad: #B4322A; --bad-soft: #FBE4E2;
+    --display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #06131A; --surface: #0D212B; --surface-2: #112934;
+      --ink: #EAF2F4; --ink-2: #B4C4CB; --ink-3: #8A9CA5;
+      --line: #1E3A46; --aqua: #25C7DB; --aqua-deep: #6FDDEB; --aqua-soft: #0F3540;
+      --sun-soft: #3A2C0C; --sun-ink: #FFD98A;
+      --good: #4CD3A2; --good-soft: #0E3328; --bad: #FF8E85; --bad-soft: #3A1614;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #06131A; --surface: #0D212B; --surface-2: #112934;
+    --ink: #EAF2F4; --ink-2: #B4C4CB; --ink-3: #8A9CA5;
+    --line: #1E3A46; --aqua: #25C7DB; --aqua-deep: #6FDDEB; --aqua-soft: #0F3540;
+    --sun-soft: #3A2C0C; --sun-ink: #FFD98A;
+    --good: #4CD3A2; --good-soft: #0E3328; --bad: #FF8E85; --bad-soft: #3A1614;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+  .wrap { max-width: 700px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; display: flex; flex-direction: column; gap: 18px; }
+  form { display: flex; flex-direction: column; gap: 18px; margin: 0; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2.5px solid var(--aqua); outline-offset: 2px; border-radius: 8px; }
+  .js-only { display: none; }
+  .js .js-only { display: flex; }
+
+  header.top { padding-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--aqua-deep); }
+  h1 { margin: 0; font-family: var(--display); font-size: 32px; line-height: 1.06; letter-spacing: -0.025em; font-weight: 700; }
+  .lede { margin: 0; color: var(--ink-2); max-width: 60ch; }
+
+  /* progresso fixo (só quando o script roda) */
+  .bar { position: -webkit-sticky; position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 5; margin-inline: -16px; padding: 12px 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .bar-row b { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .bar-row span { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .track { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--aqua); transition: width 0.25s ease; }
+
+  /* índice das etapas: funciona sem script */
+  .dots { display: flex; gap: 6px; }
+  .dots a { flex: 1; min-height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); font-size: 15px; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .dots a.done { background: var(--good-soft); border-color: transparent; color: var(--good); }
+  .dots a.part { border-color: var(--aqua); color: var(--aqua-deep); }
+
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .note { padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .note h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+  .note ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--ink-2); }
+  .note li { display: flex; gap: 10px; align-items: baseline; }
+  .note li b { color: var(--ink); font-weight: 650; }
+  .tag { flex: none; min-width: 22px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 7px; background: var(--aqua-soft); color: var(--aqua-deep); font-size: 12.5px; font-weight: 700; }
+
+  .stage { scroll-margin-top: 96px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+  .stage-head { padding: 16px 16px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+  .n { grid-row: span 2; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--ink); color: var(--bg); font-family: var(--display); font-size: 22px; font-weight: 700; }
+  .stage.done .n { background: var(--good); color: var(--surface); }
+  .stage h2 { margin: 0; font-family: var(--display); font-size: 21px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 700; }
+  .with { margin: 0; font-size: 14px; color: var(--ink-3); }
+  .with b { color: var(--aqua-deep); font-weight: 650; }
+  .how { margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14.5px; color: var(--ink-2); }
+  .how b { color: var(--ink); }
+  .warn { margin: 0 16px 6px; padding: 10px 12px; border-radius: 12px; background: var(--sun-soft); color: var(--sun-ink); font-size: 14.5px; font-weight: 550; }
+  .items { list-style: none; margin: 0; padding: 0 6px; }
+  .items label { display: flex; gap: 14px; align-items: flex-start; min-height: 54px; padding: 13px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .items li + li label { border-top: 1px solid var(--line); }
+  /* caixa de marcar nativa do aparelho: funciona em qualquer celular, com ou sem script */
+  .items input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--good); cursor: pointer; }
+  .txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .txt b { font-weight: 600; overflow-wrap: anywhere; }
+  .txt small { font-size: 14px; color: var(--ink-3); }
+  input:checked + .txt b { color: var(--ink-3); text-decoration: line-through; }
+  .stage-foot { padding: 8px 16px 14px; justify-content: space-between; align-items: center; gap: 12px; }
+  .stage-foot span { font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .btn { min-height: 46px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 650; font-size: 15px; cursor: pointer; }
+  .btn.danger { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+
+  .end { padding: 18px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .end p { margin: 0; color: var(--ink-2); }
+  .end details { border-radius: 14px; }
+  .end summary { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 650; cursor: pointer; list-style: none; }
+  .end summary::-webkit-details-marker { display: none; }
+  .end details[open] summary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+  .end .confirm { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .ok { padding: 14px 16px; border-radius: 16px; background: var(--good-soft); color: var(--good); font-weight: 650; }
+  footer { font-size: 13.5px; color: var(--ink-3); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .track i { transition: none; } }
+  @media print { .bar, .end, .stage-foot { display: none !important; } body { background: #fff; } .stage { break-inside: avoid; } }
+
+  [hidden] { display: none !important; }</style>
+</head>
+<body>
+
+<div class="wrap">
+  <form id="lista" autocomplete="off">
+  <header class="top">
+    <span class="eyebrow">Movacar · padrão da equipe</span>
+    <h1>Limpeza interna, na ordem certa</h1>
+    <p class="lede">Depois de tirar tudo de dentro do carro, siga as 8 etapas de cima para baixo: primeiro o seco, depois o molhado, o vidro por último. Toque em cada item ao terminar.</p>
+  </header>
+
+  <div class="bar js-only" aria-live="polite">
+    <div class="bar-row"><b id="bar-title">Etapa 1: Preparar o carro</b><span id="bar-count">0 de 57</span></div>
+    <div class="track"><i id="bar-fill"></i></div>
+  </div>
+
+  <nav class="dots" aria-label="Ir para a etapa">
+    <a href="#e-prep" id="d-prep" aria-label="Etapa 1: Preparar o carro">1</a>
+    <a href="#e-tapetes" id="d-tapetes" aria-label="Etapa 2: Tapetes primeiro, para dar tempo de secar">2</a>
+    <a href="#e-poeira" id="d-poeira" aria-label="Etapa 3: Soltar a poeira a seco">3</a>
+    <a href="#e-aspirar" id="d-aspirar" aria-label="Etapa 4: Aspirar tudo">4</a>
+    <a href="#e-sintra" id="d-sintra" aria-label="Etapa 5: Limpar as superfícies">5</a>
+    <a href="#e-restaurax" id="d-restaurax" aria-label="Etapa 6: Acabamento dos plásticos">6</a>
+    <a href="#e-vidros" id="d-vidros" aria-label="Etapa 7: Vidros e telas por dentro">7</a>
+    <a href="#e-fechar" id="d-fechar" aria-label="Etapa 8: Conferir e entregar">8</a>
+  </nav>
+
+  <section class="rules" aria-label="Regras antes de começar">
+    <div class="note">
+      <h2>Três regras que evitam retrabalho</h2>
+      <ul>
+        <li><span class="tag">1</span><span><b>De cima para baixo.</b> A sujeira cai; o chão é sempre o último de cada etapa.</span></li>
+        <li><span class="tag">2</span><span><b>Seco antes do molhado.</b> Poeira com produto vira lama.</span></li>
+        <li><span class="tag">3</span><span><b>Vidro por último.</b> Ele pega respingo de tudo o que veio antes.</span></li>
+      </ul>
+    </div>
+    <div class="note">
+      <h2>Um pano para cada função</h2>
+      <ul>
+        <li><span class="tag">A</span><span><b>Úmido</b>, para tirar o Sintra Fast e a sujeira.</span></li>
+        <li><span class="tag">B</span><span><b>Seco</b>, para secar logo depois.</span></li>
+        <li><span class="tag">C</span><span><b>Só vidros</b>, com o Glazy. Nunca encosta em plástico.</span></li>
+        <li><span class="tag">D</span><span><b>Acabamento</b>, para tirar o excesso do Restaurax.</span></li>
+      </ul>
+    </div>
+  </section>
+
+    <section class="stage" id="e-prep" aria-labelledby="h-prep">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">1</span>
+        <h2 id="h-prep">Preparar o carro</h2>
+        <p class="with">Sem produto ainda</p>
+      </div>
+      <ul class="items">
+        <li><label for="c-prep-0"><input type="checkbox" id="c-prep-0" name="c-prep-0" data-stage="prep"><span class="txt"><b>Carro na sombra, com as 4 portas e o porta-malas abertos</b><small>Painel quente seca o produto antes da hora e mancha.</small></span></label></li>
+        <li><label for="c-prep-1"><input type="checkbox" id="c-prep-1" name="c-prep-1" data-stage="prep"><span class="txt"><b>Foto de antes tirada no app</b><small>Modo rua, antes de iniciar o serviço.</small></span></label></li>
+        <li><label for="c-prep-2"><input type="checkbox" id="c-prep-2" name="c-prep-2" data-stage="prep"><span class="txt"><b>Itens do cliente retirados e guardados juntos</b><small>Porta-luvas, console, portas, bolsões dos bancos e porta-malas. Tudo em uma caixa ou sacola, fora do caminho.</small></span></label></li>
+        <li><label for="c-prep-3"><input type="checkbox" id="c-prep-3" name="c-prep-3" data-stage="prep"><span class="txt"><b>Lixo recolhido</b><small>Embalagens, papéis, garrafas. Na dúvida se é lixo, guarde com os itens do cliente.</small></span></label></li>
+        <li><label for="c-prep-4"><input type="checkbox" id="c-prep-4" name="c-prep-4" data-stage="prep"><span class="txt"><b>Posição do banco do motorista anotada ou fotografada</b><small>Para devolver igual no final.</small></span></label></li>
+        <li><label for="c-prep-5"><input type="checkbox" id="c-prep-5" name="c-prep-5" data-stage="prep"><span class="txt"><b>Todos os tapetes retirados</b><small>Dianteiros, traseiros e o do porta-malas.</small></span></label></li>
+        <li><label for="c-prep-6"><input type="checkbox" id="c-prep-6" name="c-prep-6" data-stage="prep"><span class="txt"><b>4 panos separados por função, pincel, aspirador e soprador à mão</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-prep">0 de 7</span><button type="button" class="btn" data-all="prep">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-tapetes" aria-labelledby="h-tapetes">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">2</span>
+        <h2 id="h-tapetes">Tapetes primeiro, para dar tempo de secar</h2>
+        <p class="with"><b>V-Floc</b> + lavadora · ou aspirador</p>
+      </div>
+      <p class="warn">Nunca passe Restaurax ou Revox em tapete nem em pedal: o pé escorrega.</p>
+      <ul class="items">
+        <li><label for="c-tapetes-0"><input type="checkbox" id="c-tapetes-0" name="c-tapetes-0" data-stage="tapetes"><span class="txt"><b>Tapetes batidos e sacudidos longe do carro</b></span></label></li>
+        <li><label for="c-tapetes-1"><input type="checkbox" id="c-tapetes-1" name="c-tapetes-1" data-stage="tapetes"><span class="txt"><b>Borracha: lavados com V-Floc e enxaguados com a lavadora</b><small>Esfregue os frisos, onde a terra fica presa.</small></span></label></li>
+        <li><label for="c-tapetes-2"><input type="checkbox" id="c-tapetes-2" name="c-tapetes-2" data-stage="tapetes"><span class="txt"><b>Carpete: aspirados dos dois lados</b><small>Mancha: Sintra Fast, pincel em círculos e pano úmido.</small></span></label></li>
+        <li><label for="c-tapetes-3"><input type="checkbox" id="c-tapetes-3" name="c-tapetes-3" data-stage="tapetes"><span class="txt"><b>Tapetes em pé, secando, fora do sol forte</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-tapetes">0 de 4</span><button type="button" class="btn" data-all="tapetes">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-poeira" aria-labelledby="h-poeira">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">3</span>
+        <h2 id="h-poeira">Soltar a poeira a seco</h2>
+        <p class="with"><b>Soprador</b> + <b>pincel de detalhamento</b></p>
+      </div>
+      <p class="how">Sopre e pincele <b>de cima para baixo</b>, empurrando a poeira para o chão. Ela será aspirada na etapa seguinte.</p>
+      <ul class="items">
+        <li><label for="c-poeira-0"><input type="checkbox" id="c-poeira-0" name="c-poeira-0" data-stage="poeira"><span class="txt"><b>Saídas de ar, aleta por aleta</b></span></label></li>
+        <li><label for="c-poeira-1"><input type="checkbox" id="c-poeira-1" name="c-poeira-1" data-stage="poeira"><span class="txt"><b>Painel, botões, frestas e moldura do painel de instrumentos</b></span></label></li>
+        <li><label for="c-poeira-2"><input type="checkbox" id="c-poeira-2" name="c-poeira-2" data-stage="poeira"><span class="txt"><b>Volante e hastes de seta e limpador</b></span></label></li>
+        <li><label for="c-poeira-3"><input type="checkbox" id="c-poeira-3" name="c-poeira-3" data-stage="poeira"><span class="txt"><b>Console, câmbio, freio de mão e porta-copos</b></span></label></li>
+        <li><label for="c-poeira-4"><input type="checkbox" id="c-poeira-4" name="c-poeira-4" data-stage="poeira"><span class="txt"><b>Portas: botões dos vidros, puxadores e grades de alto-falante</b></span></label></li>
+        <li><label for="c-poeira-5"><input type="checkbox" id="c-poeira-5" name="c-poeira-5" data-stage="poeira"><span class="txt"><b>Costuras e vãos dos bancos</b></span></label></li>
+        <li><label for="c-poeira-6"><input type="checkbox" id="c-poeira-6" name="c-poeira-6" data-stage="poeira"><span class="txt"><b>Trilhos dos bancos e cantos do assoalho</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-poeira">0 de 7</span><button type="button" class="btn" data-all="poeira">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-aspirar" aria-labelledby="h-aspirar">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">4</span>
+        <h2 id="h-aspirar">Aspirar tudo</h2>
+        <p class="with"><b>Aspirador WAP Car</b> ligado na tomada 12 V</p>
+      </div>
+      <p class="how">Bancos antes do chão. Use o pincel na frente do bocal para soltar o que está agarrado nas costuras.</p>
+      <ul class="items">
+        <li><label for="c-aspirar-0"><input type="checkbox" id="c-aspirar-0" name="c-aspirar-0" data-stage="aspirar"><span class="txt"><b>Bancos dianteiros: assento, encosto e costuras</b></span></label></li>
+        <li><label for="c-aspirar-1"><input type="checkbox" id="c-aspirar-1" name="c-aspirar-1" data-stage="aspirar"><span class="txt"><b>Vão entre o banco e o console, dos dois lados</b><small>O lugar mais esquecido do carro.</small></span></label></li>
+        <li><label for="c-aspirar-2"><input type="checkbox" id="c-aspirar-2" name="c-aspirar-2" data-stage="aspirar"><span class="txt"><b>Banco traseiro: assento, encosto e a dobra entre os dois</b></span></label></li>
+        <li><label for="c-aspirar-3"><input type="checkbox" id="c-aspirar-3" name="c-aspirar-3" data-stage="aspirar"><span class="txt"><b>Porta-copos, console, porta-luvas e porta-objetos das portas</b></span></label></li>
+        <li><label for="c-aspirar-4"><input type="checkbox" id="c-aspirar-4" name="c-aspirar-4" data-stage="aspirar"><span class="txt"><b>Bancos da frente todos para trás: assoalho dianteiro, cantos e região dos pedais</b></span></label></li>
+        <li><label for="c-aspirar-5"><input type="checkbox" id="c-aspirar-5" name="c-aspirar-5" data-stage="aspirar"><span class="txt"><b>Bancos da frente todos para a frente: assoalho traseiro, embaixo dos bancos e trilhos</b></span></label></li>
+        <li><label for="c-aspirar-6"><input type="checkbox" id="c-aspirar-6" name="c-aspirar-6" data-stage="aspirar"><span class="txt"><b>Soleiras das 4 portas</b></span></label></li>
+        <li><label for="c-aspirar-7"><input type="checkbox" id="c-aspirar-7" name="c-aspirar-7" data-stage="aspirar"><span class="txt"><b>Porta-malas, incluindo os cantos</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-aspirar">0 de 8</span><button type="button" class="btn" data-all="aspirar">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-sintra" aria-labelledby="h-sintra">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">5</span>
+        <h2 id="h-sintra">Limpar as superfícies</h2>
+        <p class="with"><b>Sintra Fast</b> (pronto uso) + pincel + panos A e B</p>
+      </div>
+      <p class="how">Borrife, agite com o pincel em círculos, tire com o <b>pano A</b> (úmido) e seque com o <b>pano B</b>. Perto de botões, telas e saídas de ar, borrife <b>no pincel ou no pano</b>, nunca direto na peça.</p>
+      <p class="warn">Banco de tecido e teto: pouco produto e pano quase seco. Não encharque e não esfregue o teto.</p>
+      <ul class="items">
+        <li><label for="c-sintra-0"><input type="checkbox" id="c-sintra-0" name="c-sintra-0" data-stage="sintra"><span class="txt"><b>Painel: parte de cima e frente</b></span></label></li>
+        <li><label for="c-sintra-1"><input type="checkbox" id="c-sintra-1" name="c-sintra-1" data-stage="sintra"><span class="txt"><b>Volante inteiro: aro, raios e a parte de trás</b><small>É onde a mão mais encosta. Hastes de seta e limpador também.</small></span></label></li>
+        <li><label for="c-sintra-2"><input type="checkbox" id="c-sintra-2" name="c-sintra-2" data-stage="sintra"><span class="txt"><b>Saídas de ar e moldura do painel de instrumentos</b></span></label></li>
+        <li><label for="c-sintra-3"><input type="checkbox" id="c-sintra-3" name="c-sintra-3" data-stage="sintra"><span class="txt"><b>Console, câmbio, freio de mão e porta-copos</b></span></label></li>
+        <li><label for="c-sintra-4"><input type="checkbox" id="c-sintra-4" name="c-sintra-4" data-stage="sintra"><span class="txt"><b>Porta-luvas: tampa e parte de dentro</b></span></label></li>
+        <li><label for="c-sintra-5"><input type="checkbox" id="c-sintra-5" name="c-sintra-5" data-stage="sintra"><span class="txt"><b>Forros das 4 portas</b><small>Apoio de braço, puxador, maçaneta de dentro, botões e porta-objetos.</small></span></label></li>
+        <li><label for="c-sintra-6"><input type="checkbox" id="c-sintra-6" name="c-sintra-6" data-stage="sintra"><span class="txt"><b>Batentes e soleiras das 4 portas e do porta-malas</b><small>A parte que só aparece com a porta aberta.</small></span></label></li>
+        <li><label for="c-sintra-7"><input type="checkbox" id="c-sintra-7" name="c-sintra-7" data-stage="sintra"><span class="txt"><b>Colunas, alças do teto e quebra-sóis</b></span></label></li>
+        <li><label for="c-sintra-8"><input type="checkbox" id="c-sintra-8" name="c-sintra-8" data-stage="sintra"><span class="txt"><b>Bancos: plásticos laterais, alavancas e manchas do tecido ou couro</b></span></label></li>
+        <li><label for="c-sintra-9"><input type="checkbox" id="c-sintra-9" name="c-sintra-9" data-stage="sintra"><span class="txt"><b>Cintos de segurança e fivelas</b></span></label></li>
+        <li><label for="c-sintra-10"><input type="checkbox" id="c-sintra-10" name="c-sintra-10" data-stage="sintra"><span class="txt"><b>Pedais: só limpar e secar bem</b></span></label></li>
+        <li><label for="c-sintra-11"><input type="checkbox" id="c-sintra-11" name="c-sintra-11" data-stage="sintra"><span class="txt"><b>Manchas do teto, se houver</b><small>Encoste o pano levemente úmido, sem esfregar.</small></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-sintra">0 de 12</span><button type="button" class="btn" data-all="sintra">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-restaurax" aria-labelledby="h-restaurax">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">6</span>
+        <h2 id="h-restaurax">Acabamento dos plásticos</h2>
+        <p class="with"><b>Restaurax</b> + aplicador + luvas + pano D</p>
+      </div>
+      <p class="how">Só em plástico <b>limpo e seco</b>. Pouco produto no aplicador, camada fina e uniforme, uma peça por vez. Depois passe o <b>pano D</b> para tirar o excesso e igualar o brilho.</p>
+      <p class="warn">Não aplicar em volante, câmbio, freio de mão, pedais, soleiras, tapetes, bancos, telas e vidros.</p>
+      <ul class="items">
+        <li><label for="c-restaurax-0"><input type="checkbox" id="c-restaurax-0" name="c-restaurax-0" data-stage="restaurax"><span class="txt"><b>Painel</b></span></label></li>
+        <li><label for="c-restaurax-1"><input type="checkbox" id="c-restaurax-1" name="c-restaurax-1" data-stage="restaurax"><span class="txt"><b>Console central</b></span></label></li>
+        <li><label for="c-restaurax-2"><input type="checkbox" id="c-restaurax-2" name="c-restaurax-2" data-stage="restaurax"><span class="txt"><b>Forros das 4 portas, só a parte plástica</b></span></label></li>
+        <li><label for="c-restaurax-3"><input type="checkbox" id="c-restaurax-3" name="c-restaurax-3" data-stage="restaurax"><span class="txt"><b>Colunas e demais acabamentos plásticos</b></span></label></li>
+        <li><label for="c-restaurax-4"><input type="checkbox" id="c-restaurax-4" name="c-restaurax-4" data-stage="restaurax"><span class="txt"><b>Excesso retirado com o pano D, sem partes meladas ou manchadas</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-restaurax">0 de 5</span><button type="button" class="btn" data-all="restaurax">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-vidros" aria-labelledby="h-vidros">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">7</span>
+        <h2 id="h-vidros">Vidros e telas por dentro</h2>
+        <p class="with"><b>Glazy</b> (pronto uso) + pano C</p>
+      </div>
+      <p class="how">Pouco produto, espalhe com um lado do <b>pano C</b> e finalize com o lado seco. Pode usar em vidro com película. Em telas, borrife <b>no pano</b>.</p>
+      <ul class="items">
+        <li><label for="c-vidros-0"><input type="checkbox" id="c-vidros-0" name="c-vidros-0" data-stage="vidros"><span class="txt"><b>Vidros das portas baixados dois dedos e a borda de cima limpa</b><small>Depois suba o vidro e limpe o resto.</small></span></label></li>
+        <li><label for="c-vidros-1"><input type="checkbox" id="c-vidros-1" name="c-vidros-1" data-stage="vidros"><span class="txt"><b>Para-brisa por dentro, até os cantos de baixo</b></span></label></li>
+        <li><label for="c-vidros-2"><input type="checkbox" id="c-vidros-2" name="c-vidros-2" data-stage="vidros"><span class="txt"><b>Vidros das 4 portas</b></span></label></li>
+        <li><label for="c-vidros-3"><input type="checkbox" id="c-vidros-3" name="c-vidros-3" data-stage="vidros"><span class="txt"><b>Vidro traseiro</b></span></label></li>
+        <li><label for="c-vidros-4"><input type="checkbox" id="c-vidros-4" name="c-vidros-4" data-stage="vidros"><span class="txt"><b>Retrovisor interno e espelhos dos quebra-sóis</b></span></label></li>
+        <li><label for="c-vidros-5"><input type="checkbox" id="c-vidros-5" name="c-vidros-5" data-stage="vidros"><span class="txt"><b>Tela da multimídia e lente do painel de instrumentos</b><small>Com o pano já umedecido, sem pressão.</small></span></label></li>
+        <li><label for="c-vidros-6"><input type="checkbox" id="c-vidros-6" name="c-vidros-6" data-stage="vidros"><span class="txt"><b>Conferido contra a luz: sem mancha nem risco de pano</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-vidros">0 de 7</span><button type="button" class="btn" data-all="vidros">Marcar etapa toda</button></div>
+    </section>
+
+    <section class="stage" id="e-fechar" aria-labelledby="h-fechar">
+      <div class="stage-head">
+        <span class="n" aria-hidden="true">8</span>
+        <h2 id="h-fechar">Conferir e entregar</h2>
+        <p class="with">Olho e mão em tudo</p>
+      </div>
+      <ul class="items">
+        <li><label for="c-fechar-0"><input type="checkbox" id="c-fechar-0" name="c-fechar-0" data-stage="fechar"><span class="txt"><b>Tapetes secos de volta, presos nas travas</b></span></label></li>
+        <li><label for="c-fechar-1"><input type="checkbox" id="c-fechar-1" name="c-fechar-1" data-stage="fechar"><span class="txt"><b>Bancos na posição em que o cliente deixou</b></span></label></li>
+        <li><label for="c-fechar-2"><input type="checkbox" id="c-fechar-2" name="c-fechar-2" data-stage="fechar"><span class="txt"><b>Itens do cliente devolvidos, cada um no seu lugar</b></span></label></li>
+        <li><label for="c-fechar-3"><input type="checkbox" id="c-fechar-3" name="c-fechar-3" data-stage="fechar"><span class="txt"><b>Pontos esquecidos conferidos</b><small>Porta-copos, vão do banco, trilhos, batentes, porta-malas, borda do vidro e retrovisor.</small></span></label></li>
+        <li><label for="c-fechar-4"><input type="checkbox" id="c-fechar-4" name="c-fechar-4" data-stage="fechar"><span class="txt"><b>Nada molhado, melado ou com cheiro forte de produto</b></span></label></li>
+        <li><label for="c-fechar-5"><input type="checkbox" id="c-fechar-5" name="c-fechar-5" data-stage="fechar"><span class="txt"><b>Foto de depois tirada no app</b></span></label></li>
+        <li><label for="c-fechar-6"><input type="checkbox" id="c-fechar-6" name="c-fechar-6" data-stage="fechar"><span class="txt"><b>Panos sujos separados dos limpos e frascos fechados</b></span></label></li>
+      </ul>
+      <div class="stage-foot js-only"><span id="k-fechar">0 de 7</span><button type="button" class="btn" data-all="fechar">Marcar etapa toda</button></div>
+    </section>
+
+  <section class="end" aria-label="Fim do carro">
+    <div class="ok" id="all-done" hidden>Interior concluído. Tire a foto de depois e finalize no app.</div>
+    <p>Terminou este carro? Limpe as marcações para começar o próximo.</p>
+    <details id="novo">
+      <summary>Próximo carro</summary>
+      <div class="confirm">
+        <span>Isso apaga as marcações deste carro.</span>
+        <button type="reset" class="btn danger">Limpar todas as marcações</button>
+      </div>
+    </details>
+  </section>
+
+  <footer>Produtos do kit Movacar: Sintra Fast, Glazy e Restaurax (Vonixx), V-Floc nos tapetes de borracha, aspirador WAP Car, soprador, pincel de detalhamento e panos de microfibra.</footer>
+  </form>
+</div>
+
+<script>
+(function () {
+  try {
+    var root = document.documentElement
+    var form = document.getElementById('lista')
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-stage]'))
+    if (!form || !boxes.length) return
+    var KEY = 'movacar-limpeza-interna-v1'
+    var saved = {}
+    try { saved = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {} } catch (e) { saved = {} }
+    boxes.forEach(function (el) { if (saved[el.id]) el.checked = true })
+    var stages = []
+    boxes.forEach(function (el) { if (stages.indexOf(el.getAttribute('data-stage')) < 0) stages.push(el.getAttribute('data-stage')) })
+    var byStage = function (id) { return boxes.filter(function (el) { return el.getAttribute('data-stage') === id }) }
+    var get = function (id) { return document.getElementById(id) }
+    var save = function () {
+      var st = {}
+      boxes.forEach(function (el) { if (el.checked) st[el.id] = 1 })
+      try { window.localStorage.setItem(KEY, JSON.stringify(st)) } catch (e) {}
+    }
+    var paint = function () {
+      var sum = 0, next = null
+      stages.forEach(function (id, n) {
+        var list = byStage(id), c = list.filter(function (el) { return el.checked }).length, full = c === list.length
+        sum += c
+        if (!full && next === null) next = n
+        var sec = get('e-' + id), k = get('k-' + id), d = get('d-' + id), b = document.querySelector('[data-all="' + id + '"]')
+        if (sec) sec.className = 'stage' + (full ? ' done' : '')
+        if (k) k.textContent = c + ' de ' + list.length
+        if (d) d.className = full ? 'done' : c > 0 ? 'part' : ''
+        if (b) b.textContent = full ? 'Desmarcar etapa' : 'Marcar etapa toda'
+      })
+      var fill = get('bar-fill'), count = get('bar-count'), title = get('bar-title'), ok = get('all-done')
+      if (fill) fill.style.width = Math.round((sum / boxes.length) * 100) + '%'
+      if (count) count.textContent = sum + ' de ' + boxes.length
+      if (title) {
+        if (next === null) title.textContent = 'Interior concluído'
+        else { var h = get('h-' + stages[next]); title.textContent = 'Etapa ' + (next + 1) + ': ' + (h ? h.textContent.split(',')[0] : '') }
+      }
+      if (ok) ok.hidden = next !== null
+    }
+    form.addEventListener('submit', function (e) { e.preventDefault() })
+    form.addEventListener('change', function () { save(); paint() })
+    form.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-all]') : null
+      if (!b) return
+      var list = byStage(b.getAttribute('data-all'))
+      var on = list.some(function (el) { return !el.checked })
+      list.forEach(function (el) { el.checked = on })
+      save(); paint()
+    })
+    form.addEventListener('reset', function () {
+      window.setTimeout(function () {
+        save(); paint()
+        var d = get('novo'); if (d) d.open = false
+        try { window.scrollTo(0, 0) } catch (e) {}
+      }, 0)
+    })
+    root.className = (root.className ? root.className + ' ' : '') + 'js'
+    paint()
+    try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return {} }) } catch (e) {}
+  } catch (err) { /* sem script a lista segue completa e marcável */ }
+})()
+</script>
+</body>
+</html>

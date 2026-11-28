@@ -1,0 +1,43 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.movacar.com.br"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "app.movacar.com.br"
+        }
+      ],
+      "destination": "/robots-app.txt"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/cartao",
+      "destination": "https://app.movacar.com.br/?utm_source=cartao&utm_medium=qrcode&utm_campaign=impresso#/app/agendar",
+      "permanent": false
+    },
+    {
+      "source": "/panfleto",
+      "destination": "https://app.movacar.com.br/?utm_source=panfleto&utm_medium=qrcode&utm_campaign=impresso#/app/agendar",
+      "permanent": false
+    }
+  ]
+}

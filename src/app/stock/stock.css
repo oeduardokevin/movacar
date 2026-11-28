@@ -1,0 +1,84 @@
+/* ================================================================
+   ESTOQUE — lista de produtos com contagem, situação e compra
+   ================================================================ */
+.stock { max-width: 1040px; }
+.stock-stats { grid-template-columns: repeat(3, 1fr); }
+.stock-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stock-empty-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+.sk-group { display: flex; flex-direction: column; gap: 8px; }
+.sk-group-title { display: flex; align-items: baseline; gap: 8px; padding-left: 2px; font-family: var(--font-ui); font-size: 12.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.sk-group-title span { font-weight: 650; letter-spacing: 0; color: var(--ink-3); }
+.sk-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); overflow: hidden; }
+
+/* linha: nome · situação · contagem · ações */
+.sk-item { display: grid; grid-template-columns: minmax(0, 1fr) 136px 152px 214px; align-items: center; gap: 10px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.sk-pill { justify-self: end; }
+.sk-qty { justify-self: center; }
+.sk-item:last-child { border-bottom: 0; }
+.sk-info { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.sk-link { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin-top: 1px; font-size: 13.5px; font-weight: 650; color: var(--aqua-deep); text-decoration: none; border-radius: 8px; }
+.sk-link svg { width: 14px; height: 14px; flex: none; }
+@media (hover: hover) { .sk-link:hover { text-decoration: underline; } }
+.sk-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; line-height: 1.3; cursor: pointer; border-radius: 8px; }
+.sk-main b { font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.sk-main small { font-size: 13.5px; color: var(--ink-3); }
+@media (hover: hover) { .sk-main:hover b { color: var(--aqua-deep); } }
+.sk-pill svg { width: 13px; height: 13px; }
+.sk-item.acabou .sk-main b, .sk-item.falta .sk-main b { color: var(--ink); }
+
+.sk-qty { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+.sk-qty > button { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.15s var(--ease-out); }
+.sk-qty > button:active { transform: scale(0.92); }
+.sk-qty > button:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
+.sk-qty > button svg { width: 17px; height: 17px; stroke-width: 2.4; }
+.sk-qty > span { display: flex; flex-direction: column; align-items: center; min-width: 62px; line-height: 1.1; }
+.sk-qty b { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.sk-qty small { font-size: 11.5px; color: var(--ink-3); }
+.sk-qty.sm > button { width: 40px; height: 40px; }
+.sk-qty.sm > span { min-width: 38px; }
+.sk-qty.lg > button { width: 48px; height: 48px; }
+.sk-qty.lg > span { min-width: 72px; }
+.sk-qty.lg b { font-size: 28px; }
+
+.sk-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 214px; }
+.sk-actions .link-btn { min-height: 40px; padding: 0 8px; white-space: nowrap; }
+
+/* formulários */
+.sk-hist { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); font-size: 14px; }
+.sk-hist b { font-size: 13.5px; color: var(--ink-2); margin-bottom: 2px; }
+.sk-hist p { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; color: var(--ink-2); }
+.sk-hist p span:last-child { color: var(--ink); font-weight: 650; }
+.buy-qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.buy-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 18px; background: var(--aqua-soft); color: var(--aqua-ink); font-weight: 650; }
+.buy-total b { font-family: var(--font-display); font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
+.buy-note { font-size: 13.5px; text-align: center; }
+.kit-list { list-style: none; margin: 0; padding: 0; max-height: min(46vh, 420px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 16px; }
+.kit-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); }
+.kit-list li:last-child { border-bottom: 0; }
+.kit-name { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.3; }
+.kit-name b { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.kit-name small { font-size: 13px; color: var(--ink-3); }
+.kit-list li.missing .kit-name b { color: var(--ink-2); }
+.kit-list li.missing .sk-qty b { color: var(--ink-3); }
+
+/* telas estreitas: nome e situação em cima; contagem e "Comprar" embaixo.
+   As ações deixam de ser um bloco (display: contents) para cada uma ocupar o seu lugar na grade. */
+@media (max-width: 860px) {
+  .sk-item { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'main pill' 'main low' 'qty buy'; gap: 2px 12px; padding: 14px; }
+  .sk-info { grid-area: main; align-self: start; }
+  .sk-link { min-height: 40px; }
+  .sk-pill { grid-area: pill; align-self: start; margin-top: 4px; }
+  .sk-item .sk-qty { grid-area: qty; justify-self: start; margin-top: 10px; }
+  .sk-actions { display: contents; }
+  .sk-actions .link-btn { grid-area: low; justify-self: end; min-height: 40px; padding: 0 2px; }
+  .sk-actions .btn { grid-area: buy; justify-self: end; align-self: center; margin-top: 10px; min-height: 44px; }
+  .sk-item .sk-qty > button { width: 44px; height: 44px; }
+}
+@media (max-width: 700px) {
+  .stock-stats { grid-template-columns: 1fr 1fr; }
+  .stock-stats .stat:first-child { grid-column: 1 / -1; }
+  .stock-bar .segmented { display: flex; width: 100%; }
+  .stock-bar .segmented button { flex: 1 1 0; min-width: 0; padding: 0 4px; height: 40px; font-size: 13px; }
+  .stock-bar > .btn { width: 100%; }
+}

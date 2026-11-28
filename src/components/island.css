@@ -1,0 +1,140 @@
+/* =====================================================================
+   Ilha ao vivo (a "Dynamic Island" do app). Sempre escura, como a do iPhone,
+   nos dois temas. Celular: dentro da barra do topo. Computador: no topo da tela.
+   ===================================================================== */
+.island {
+  --il-bg: #0a0d12; --il-ink: #f4f7fb; --il-ink-2: rgba(244, 247, 251, 0.64); --il-ink-3: rgba(244, 247, 251, 0.42);
+  --il-line: rgba(255, 255, 255, 0.09); --il-accent: #4fd6e6; --il-good: #34d399; --il-warn: #fbbf24;
+  position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0;
+  font-family: var(--font-ui);
+}
+.il-pill {
+  position: relative; display: inline-flex; align-items: center; max-width: 100%; min-width: 0; height: 38px; padding: 0 14px 0 10px;
+  border: 0; border-radius: 999px; background: var(--il-bg); color: var(--il-ink); cursor: pointer; overflow: hidden;
+  box-shadow: 0 0 0 1px var(--il-line), 0 8px 22px -10px rgba(4, 10, 20, 0.55);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: box-shadow 0.25s var(--ease-out), transform 0.18s var(--ease-out);
+}
+.il-pill:active { transform: scale(0.96); }
+.il-pill:focus-visible { outline: 3px solid var(--il-accent); outline-offset: 3px; }
+.il-face { display: inline-flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; font-size: 13.5px; font-weight: 650; letter-spacing: -0.005em; }
+.il-face b { font-weight: 700; }
+.il-sub { color: var(--il-ink-2); font-weight: 550; min-width: 0; }
+.il-ic { width: 17px; height: 17px; flex: none; color: var(--il-accent); }
+.il-clock { font-size: 14.5px; letter-spacing: 0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* lavando: anel de progresso e um brilho que respira em volta da ilha */
+.il-ring { flex: none; transform: rotate(-90deg); }
+.il-ring circle { fill: none; stroke-width: 2.6; }
+.il-ring-bg { stroke: rgba(255, 255, 255, 0.16); }
+.il-ring-fg { stroke: var(--il-accent); stroke-linecap: round; transition: stroke-dashoffset 0.8s var(--ease-out); }
+.island.m-em_lavagem .il-pill { animation: il-breathe 2.8s ease-in-out infinite; }
+@keyframes il-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px var(--il-line), 0 0 0 0 rgba(79, 214, 230, 0), 0 8px 22px -10px rgba(4, 10, 20, 0.55); }
+  50% { box-shadow: 0 0 0 1px rgba(79, 214, 230, 0.35), 0 0 0 5px rgba(79, 214, 230, 0.12), 0 8px 22px -10px rgba(4, 10, 20, 0.55); }
+}
+.island.m-chegou .il-ic { color: var(--il-warn); }
+
+/* ✓ concluída: círculo verde e o tique desenhado */
+.il-done { flex: none; }
+.il-done-bg { fill: var(--il-good); transform-origin: center; animation: il-pop 0.5s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both; }
+.il-done-tick { fill: none; stroke: #04140d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18; stroke-dashoffset: 18; animation: il-tick 0.42s 0.22s var(--ease-out) forwards; }
+@keyframes il-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes il-tick { to { stroke-dashoffset: 0; } }
+.island.m-done .il-pill { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 0 0 6px rgba(52, 211, 153, 0.12), 0 8px 22px -10px rgba(4, 10, 20, 0.55); }
+
+/* ---------------------------------------------------------------- painel aberto */
+.il-panel {
+  position: absolute; top: calc(100% + 10px); z-index: calc(var(--z-nav) + 2); width: 384px; left: 50%; margin-left: -192px;
+  display: grid; gap: 14px; padding: 16px; border-radius: 28px; background: var(--il-bg); color: var(--il-ink);
+  box-shadow: 0 0 0 1px var(--il-line), 0 30px 60px -20px rgba(2, 6, 14, 0.6), 0 12px 24px -12px rgba(2, 6, 14, 0.4);
+  transform-origin: top center; text-align: left;
+}
+.il-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.il-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.il-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--il-accent); }
+.il-chip.m-em_lavagem i, .il-chip.m-a_caminho i, .il-chip.m-chegou i { animation: il-blink 1.6s ease-in-out infinite; }
+.il-chip.m-chegou i { background: var(--il-warn); }
+.il-chip.m-done i, .il-chip.m-day-done i { background: var(--il-good); }
+@keyframes il-blink { 50% { opacity: 0.25; } }
+.il-score { font-size: 13px; color: var(--il-ink-2); font-weight: 600; }
+.il-job { display: grid; gap: 12px; }
+.il-who { display: grid; gap: 2px; min-width: 0; }
+.il-who b { font-size: 17px; font-family: var(--font-display); letter-spacing: -0.01em; }
+.il-who b small { font-size: 13px; color: var(--il-ink-2); font-family: var(--font-ui); font-weight: 600; }
+.il-who > span { font-size: 13px; color: var(--il-ink-2); }
+.il-big { display: flex; align-items: baseline; gap: 10px; }
+.il-big b { font-size: 44px; line-height: 1; font-weight: 750; letter-spacing: -0.02em; font-family: var(--font-display); }
+.il-big span { font-size: 13px; color: var(--il-ink-2); }
+.il-stage { margin: 0; font-size: 14px; color: var(--il-ink); }
+.il-stage .num { color: var(--il-accent); font-weight: 700; }
+.il-segs { display: flex; gap: 4px; height: 6px; }
+.il-segs span { position: relative; flex-basis: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.il-segs i { position: absolute; inset: 0; background: var(--il-accent); transform-origin: left; transition: transform 0.8s var(--ease-out); border-radius: inherit; }
+.il-segs span.on i { background: linear-gradient(90deg, var(--il-accent), #8ff0fa); }
+.il-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+.il-facts div { padding: 9px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.il-facts dt { font-size: 11px; color: var(--il-ink-3); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+.il-facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; }
+.il-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--il-ink-2); }
+.il-note b { color: var(--il-ink); }
+.il-donebox { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; background: rgba(52, 211, 153, 0.1); box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.25); }
+.il-donebox b { display: block; font-size: 16px; }
+.il-donebox span { font-size: 13px; color: var(--il-ink-2); }
+
+.il-day { list-style: none; margin: 0; padding: 4px 0 0; display: grid; gap: 2px; border-top: 1px solid var(--il-line); }
+.il-day li { display: grid; grid-template-columns: 18px 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 12px; font-size: 13.5px; }
+.il-day li.me { background: rgba(255, 255, 255, 0.06); }
+.il-day li.done { color: var(--il-ink-3); }
+.il-day li.done span.truncate { text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, 0.25); }
+.il-day li small { color: var(--il-ink-2); font-size: 12.5px; }
+.il-day li.more { display: block; color: var(--il-ink-3); font-size: 12.5px; padding-left: 32px; }
+.il-dot { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px rgba(255, 255, 255, 0.3); }
+.il-day li.done .il-dot { background: var(--il-good); box-shadow: none; }
+.il-dot svg { width: 12px; height: 12px; fill: none; stroke: #04140d; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.il-day li.live .il-dot { box-shadow: inset 0 0 0 1.6px var(--il-accent); }
+.il-day li.live .il-dot::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--il-accent); animation: il-blink 1.6s ease-in-out infinite; }
+.il-sum { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; color: var(--il-ink-2); }
+.il-sum b { color: var(--il-ink); font-size: 16px; }
+.il-sum .muted { color: var(--il-ink-3); }
+.il-cta {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 16px;
+  background: var(--il-ink); color: var(--il-bg); font-weight: 700; font-size: 15px; text-decoration: none;
+  transition: transform 0.15s var(--ease-out), opacity 0.2s;
+}
+.il-cta svg { width: 18px; height: 18px; }
+.il-cta svg:last-child { margin-left: auto; margin-right: -2px; opacity: 0.6; }
+.il-cta:has(svg:first-child:not(:last-child)) { justify-content: flex-start; padding: 0 14px; }
+.il-cta:not(:has(svg:first-child:not(:last-child))) { padding: 0 14px 0 18px; justify-content: space-between; }
+.il-cta:active { transform: scale(0.98); }
+.il-cta:focus-visible { outline: 3px solid var(--il-accent); outline-offset: 3px; }
+
+/* ---------------------------------------------------------------- onde mora */
+/* celular: no meio da barra do topo; o painel abre logo abaixo, na largura da barra
+   (a barra tem desfoque de vidro, então ela é a referência do "fixed" do painel) */
+.island.place-bar { flex: 1 1 auto; }
+.island.place-bar .il-panel {
+  position: fixed; top: 64px; left: 0; right: 0; width: auto; margin: 0 auto; max-width: 420px;
+  max-height: calc(100dvh - 72px - env(safe-area-inset-top, 0px) - 104px - env(safe-area-inset-bottom, 0px)); overflow: auto; overscroll-behavior: contain;
+}
+.island.place-desk {
+  position: fixed; top: 14px; z-index: var(--z-nav);
+  left: calc(var(--sb-w) + (100vw - var(--sb-w)) / 2); transform: translateX(-50%);
+  transition: left 0.42s var(--sb-ease, ease);
+}
+.island.place-desk .il-pill { height: 40px; padding: 0 16px 0 12px; }
+@media (min-width: 901px) {
+  .island.place-bar { display: none; }
+  .shell.has-island .main { padding-top: 76px; }
+}
+@media (max-width: 900px) {
+  .island.place-desk { display: none; }
+  .topbar .island.place-bar .il-pill { height: 36px; }
+}
+@media (max-width: 360px) { .island.place-bar .il-sub { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .island.m-em_lavagem .il-pill, .il-chip i, .il-day li.live .il-dot::after { animation: none; }
+  .il-done-bg, .il-done-tick { animation: none; stroke-dashoffset: 0; }
+}
