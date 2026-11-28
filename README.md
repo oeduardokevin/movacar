@@ -1,61 +1,61 @@
-# Movacar — Site + Plataforma de Agendamento (PWA)
+# Movacar — Website + Booking Platform (PWA)
 
-Site de vendas e aplicativo de agendamento para lavagem de carro a domicílio, em um único projeto: site institucional, agendamento em etapas, área do cliente, painel da equipe e área para parceiros autônomos (modelo marketplace).
+Sales website and booking app for at-home car washing, in a single project: company website, step-by-step booking, customer area, staff dashboard and an area for independent partners (marketplace model).
 
-## Funcionalidades
+## Features
 
-- **Site de vendas** com apresentação do serviço
-- **Agendamento em etapas**, sem precisar criar conta antes de agendar
-- **Área do cliente**: próximas lavagens, status em tempo real, histórico, carros cadastrados
-- **Painel da equipe**: agenda, clientes, financeiro, parceiros, configurações
-- **Área do parceiro** (modelo marketplace, lavadores autônomos)
-- **Acompanhamento ao vivo da lavagem**, com fotos de antes/depois e notificações por etapa
-- **Controle de estoque** de produtos, com lista de compras automática
-- **Planos mensais recorrentes**, com cobrança via Mercado Pago
-- **PWA** — instalável como aplicativo, com tema claro/escuro
+- **Sales website** presenting the service
+- **Step-by-step booking**, no account needed before booking
+- **Customer area**: upcoming washes, real-time status, history, registered cars
+- **Staff dashboard**: schedule, customers, finance, partners, settings
+- **Partner area** (marketplace model for independent washers)
+- **Live wash tracking**, with before/after photos and notifications at each step
+- **Product inventory control**, with an automatic shopping list
+- **Recurring monthly plans**, billed through Mercado Pago
+- **PWA**: installable as an app, with light and dark themes
 
-## Stack técnica
+## Tech stack
 
-| Camada | Tecnologia |
+| Layer | Technology |
 |---|---|
-| Frontend | React + Vite (SSR + pré-renderização) |
-| Backend / Banco de dados | Supabase (Postgres, Auth, RLS, Storage) |
-| Pagamentos | Mercado Pago (assinaturas recorrentes) |
+| Frontend | React + Vite (SSR + prerendering) |
+| Backend / Database | Supabase (Postgres, Auth, RLS, Storage) |
+| Payments | Mercado Pago (recurring subscriptions) |
 | Deploy | Vercel |
 
-## Estrutura do projeto
+## Project structure
 
 ```
-src/            site, app do cliente, painel da equipe e área do parceiro
-public/         assets estáticos e PWA
-supabase/       schema e políticas de segurança (RLS) versionados
-scripts/        utilitários de build (pré-renderização)
+src/            website, customer app, staff dashboard and partner area
+public/         static assets and PWA
+supabase/       versioned schema and security policies (RLS)
+scripts/        build utilities (prerendering)
 ```
 
-## Rodando localmente
+## Running locally
 
-Pré-requisitos: Node.js 18+ e um projeto [Supabase](https://supabase.com).
+Requirements: Node.js 18+ and a [Supabase](https://supabase.com) project.
 
 ```bash
 npm install
 npm run dev
 ```
 
-| Comando | Descrição |
+| Command | Description |
 |---|---|
-| `npm run dev` | ambiente de desenvolvimento |
-| `npm run rede` | ambiente de desenvolvimento acessível pela rede local |
-| `npm run build` | build de produção (client + SSR + pré-renderização) |
-| `npm run preview` | pré-visualização do build |
+| `npm run dev` | development server |
+| `npm run rede` | development server reachable on the local network |
+| `npm run build` | production build (client + SSR + prerendering) |
+| `npm run preview` | preview the production build |
 
-## Segurança
+## Security
 
-Controle de acesso aplicado via Row Level Security diretamente no banco de dados Postgres. Fotos do serviço (antes/depois) ficam em storage com acesso restrito ao cliente dono do agendamento e à equipe.
+Access control is enforced with Row Level Security directly in Postgres. Service photos (before/after) are kept in storage that only the customer who booked and the staff can access.
 
-## Licença
+## License
 
-Distribuído sob a licença MIT. Veja [LICENSE](./LICENSE).
+Distributed under the MIT License. See [LICENSE](./LICENSE).
 
 ---
 
-Desenvolvido por **Eduardo Kevin** — [GitHub](https://github.com/oeduardokevin)
+Built by **Eduardo Kevin** (oeduardokvn) · [Portfolio](https://oeduardokvn.vercel.app) · [GitHub](https://github.com/oeduardokevin) · [LinkedIn](https://www.linkedin.com/in/eduardo-kevin/)
